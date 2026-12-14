@@ -5,6 +5,7 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/animated_segmented_tabs.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import '../../../../core/widgets/global_select_field.dart';
@@ -117,49 +118,26 @@ class _AddItemPageState extends State<AddItemPage> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // Item Type Toggle (Goods vs Service)
-              Container(
+              // Item Type Toggle (Goods vs Service) with sliding pill thumb
+              AnimatedSegmentedTabs(
                 height: 48,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-                ),
-                child: Row(
-                  children: ['Goods', 'Services'].map((type) {
-                    final isSelected = _itemType == type;
-                    return Expanded(
-                      child: GestureDetector(
-                        onTap: () => setState(() => _itemType = type),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? (isDark ? const Color(0xFF0F172A) : Colors.white)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(10),
-                            boxShadow: isSelected
-                                ? [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 6)]
-                                : null,
-                          ),
-                          child: Center(
-                            child: Text(
-                              type,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                                color: isSelected
-                                    ? ColorManager.primaryGreen
-                                    : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
+                borderRadius: 14,
+                selectedIndex: _itemType == 'Goods' ? 0 : 1,
+                activeFillColor: isDark ? const Color(0xFF0F172A) : Colors.white,
+                activeTextColor: ColorManager.dashboardGreenDark,
+                activeIconColor: ColorManager.dashboardGreenDark,
+                onChanged: (idx) =>
+                    setState(() => _itemType = idx == 0 ? 'Goods' : 'Services'),
+                tabs: const [
+                  SegmentedTabItem(
+                    label: 'Goods',
+                    icon: Icons.inventory_2_outlined,
+                  ),
+                  SegmentedTabItem(
+                    label: 'Services',
+                    icon: Icons.design_services_outlined,
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
 
@@ -261,29 +239,35 @@ class _AddItemPageState extends State<AddItemPage> {
               ),
               const SizedBox(height: 16),
 
-              // Stock Management (Only for Goods) — stacked cleanly so threshold label never clips
-              if (_itemType == 'Goods')
-                _buildCard(
-                  title: 'Inventory & Stock Alert',
-                  isDark: isDark,
-                  children: [
-                    GlobalInputField(
-                      label: 'Opening Stock',
-                      hintText: '0',
-                      prefixIcon: Icons.all_inbox_rounded,
-                      keyboardType: TextInputType.number,
-                      controller: _openingStockController,
-                    ),
-                    const SizedBox(height: 12),
-                    GlobalInputField(
-                      label: 'Low Stock Alert Threshold',
-                      hintText: '10',
-                      prefixIcon: Icons.warning_amber_rounded,
-                      keyboardType: TextInputType.number,
-                      controller: _minStockAlertController,
-                    ),
-                  ],
-                ),
+              // Stock Management (Only for Goods) — animated reveal/collapse
+              AnimatedSize(
+                duration: const Duration(milliseconds: 260),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: _itemType == 'Goods'
+                    ? _buildCard(
+                        title: 'Inventory & Stock Alert',
+                        isDark: isDark,
+                        children: [
+                          GlobalInputField(
+                            label: 'Opening Stock',
+                            hintText: '0',
+                            prefixIcon: Icons.all_inbox_rounded,
+                            keyboardType: TextInputType.number,
+                            controller: _openingStockController,
+                          ),
+                          const SizedBox(height: 12),
+                          GlobalInputField(
+                            label: 'Low Stock Alert Threshold',
+                            hintText: '10',
+                            prefixIcon: Icons.warning_amber_rounded,
+                            keyboardType: TextInputType.number,
+                            controller: _minStockAlertController,
+                          ),
+                        ],
+                      )
+                    : const SizedBox.shrink(),
+              ),
             ],
           ),
         ),
