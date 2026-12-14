@@ -6,6 +6,7 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/utils/validators.dart';
+import '../../../../core/widgets/animated_tab_content.dart';
 import '../../../../core/widgets/global_loader.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/auth_role_segmented_switch.dart';
@@ -154,16 +155,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             ),
                           ),
                         ),
-                        // Login Header with dynamic title and subtitle
-                        LoginHeader(
-                          title: isClient ? StringManager.welcomeBack : StringManager.partnerLoginTitle,
-                          subtitle: isClient
-                              ? StringManager.clientPortalSubtitle
-                              : StringManager.partnerPortalSubtitle,
+                        // Login Header with smooth crossfade/slide on role switch
+                        AnimatedTabContent(
+                          tabIndex: isClient ? 0 : 1,
+                          child: LoginHeader(
+                            title: isClient ? StringManager.welcomeBack : StringManager.partnerLoginTitle,
+                            subtitle: isClient
+                                ? StringManager.clientPortalSubtitle
+                                : StringManager.partnerPortalSubtitle,
+                          ),
                         ),
                         const SizedBox(height: 16),
 
-                        // Dual-Tab Role Switch (Client vs Partner)
+                        // Dual-Tab Role Switch (Client vs Partner) with sliding thumb
                         AuthRoleSegmentedSwitch(
                           selectedRole: _activeRole,
                           onRoleChanged: (newRole) {
@@ -174,8 +178,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         ),
                         const SizedBox(height: 18),
 
-                        // Dynamic Tab Content
-                        if (isClient) _buildClientLoginForm(isDark, authState) else _buildPartnerLoginForm(isDark, authState),
+                        // Dynamic Tab Content with smooth directional slide + fade + size
+                        AnimatedTabContent(
+                          tabIndex: isClient ? 0 : 1,
+                          child: isClient
+                              ? _buildClientLoginForm(isDark, authState)
+                              : _buildPartnerLoginForm(isDark, authState),
+                        ),
                       ],
                     ),
                   ),

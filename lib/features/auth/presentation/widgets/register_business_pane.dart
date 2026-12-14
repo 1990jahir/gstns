@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/res/color_manager.dart';
+import '../../../../core/widgets/animated_segmented_tabs.dart';
 import 'floating_label_input.dart';
 
 class RegisterBusinessPane extends StatefulWidget {
@@ -50,134 +51,92 @@ class _RegisterBusinessPaneState extends State<RegisterBusinessPane> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Segmented Control (Registered vs Unregistered)
-        Container(
+        // Segmented Control (Registered vs Unregistered) with smooth sliding pill
+        AnimatedSegmentedTabs(
           height: 44,
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(
-            color: isDark ? ColorManager.authSurfaceDark : const Color(0xFFE2E8F0),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => widget.onAccountTypeChanged('Registered'),
-                  child: Container(
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: isRegistered ? ColorManager.primaryGreen : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: isRegistered
-                          ? [
-                              BoxShadow(
-                                color: ColorManager.primaryGreen.withValues(alpha: 0.25),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Text(
-                      'Registered',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: isRegistered ? Colors.white : (isDark ? ColorManager.authMutedDark : ColorManager.authMutedLight),
-                        fontFamily: 'Inter',
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => widget.onAccountTypeChanged('Unregistered'),
-                  child: Container(
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: !isRegistered ? ColorManager.primaryGreen : Colors.transparent,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: !isRegistered
-                          ? [
-                              BoxShadow(
-                                color: ColorManager.primaryGreen.withValues(alpha: 0.25),
-                                blurRadius: 8,
-                                offset: const Offset(0, 2),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Text(
-                      'Unregistered',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: !isRegistered ? Colors.white : (isDark ? ColorManager.authMutedDark : ColorManager.authMutedLight),
-                        fontFamily: 'Inter',
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          borderRadius: 12,
+          selectedIndex: isRegistered ? 0 : 1,
+          activeFillColor: ColorManager.dashboardGreen,
+          onChanged: (idx) =>
+              widget.onAccountTypeChanged(idx == 0 ? 'Registered' : 'Unregistered'),
+          tabs: const [
+            SegmentedTabItem(label: 'Registered'),
+            SegmentedTabItem(label: 'Unregistered'),
+          ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 16),
 
-        // GSTIN Input Field (Only if Registered)
-        if (isRegistered) ...[
-          FloatingLabelInput(
-            controller: widget.gstinController,
-            label: 'GSTIN',
-            textCapitalization: TextCapitalization.characters,
-            inputFormatters: [
-              LengthLimitingTextInputFormatter(15),
-              UpperCaseTextFormatter(),
-            ],
-            keyboardType: TextInputType.text,
-            suffixWidth: 92,
-            validationState: widget.gstinErrorMessage != null
-                ? InputValidationState.error
-                : (widget.isGstinVerified ? InputValidationState.valid : InputValidationState.none),
-            messageText: widget.gstinErrorMessage,
-            isMessageOk: widget.isGstinMessageOk,
-            suffixWidget: SizedBox(
-              height: 34,
-              child: ElevatedButton(
-                onPressed: widget.isVerifyingGstin || widget.gstinController.text.trim().length < 15
-                    ? null
-                    : widget.onVerifyGstin,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: widget.isGstinVerified ? ColorManager.primaryGreen : ColorManager.primaryGreen,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor: isDark ? const Color(0xFF334155) : const Color(0xFFCBD5E1),
-                  disabledForegroundColor: isDark ? Colors.white38 : Colors.black38,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                child: widget.isVerifyingGstin
-                    ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
-                      )
-                    : Text(
-                        widget.isGstinVerified ? 'Verified ✓' : 'Verify',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: 'Inter',
+        // GSTIN Input Field (Only if Registered) — smooth slide + size reveal
+        AnimatedSize(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: isRegistered
+              ? Column(
+                  children: [
+                    FloatingLabelInput(
+                      controller: widget.gstinController,
+                      label: 'GSTIN',
+                      textCapitalization: TextCapitalization.characters,
+                      inputFormatters: [
+                        LengthLimitingTextInputFormatter(15),
+                        UpperCaseTextFormatter(),
+                      ],
+                      keyboardType: TextInputType.text,
+                      suffixWidth: 92,
+                      validationState: widget.gstinErrorMessage != null
+                          ? InputValidationState.error
+                          : (widget.isGstinVerified
+                              ? InputValidationState.valid
+                              : InputValidationState.none),
+                      messageText: widget.gstinErrorMessage,
+                      isMessageOk: widget.isGstinMessageOk,
+                      suffixWidget: SizedBox(
+                        height: 34,
+                        child: ElevatedButton(
+                          onPressed: widget.isVerifyingGstin ||
+                                  widget.gstinController.text.trim().length < 15
+                              ? null
+                              : widget.onVerifyGstin,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: ColorManager.dashboardGreen,
+                            foregroundColor: Colors.white,
+                            disabledBackgroundColor: isDark
+                                ? const Color(0xFF334155)
+                                : const Color(0xFFCBD5E1),
+                            disabledForegroundColor:
+                                isDark ? Colors.white38 : Colors.black38,
+                            elevation: 0,
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                          ),
+                          child: widget.isVerifyingGstin
+                              ? const SizedBox(
+                                  width: 14,
+                                  height: 14,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Text(
+                                  widget.isGstinVerified ? 'Verified ✓' : 'Verify',
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    fontFamily: 'Inter',
+                                  ),
+                                ),
                         ),
                       ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-        ],
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                )
+              : const SizedBox.shrink(),
+        ),
 
         // Company Name
         FloatingLabelInput(
