@@ -8,6 +8,7 @@ import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/animated_tab_content.dart';
 import '../../../../core/widgets/global_filter_bottom_sheet.dart';
 import '../../../../core/widgets/invoice_row_action_sheet.dart';
 import '../../../../core/widgets/module_page_header.dart';
@@ -253,72 +254,92 @@ class PurchaseBillsPage extends ConsumerWidget {
                               ),
                       ),
                     ),
-                  if (bills.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: WebEmptyState(
-                        onResetFilters: hasFilters
-                            ? () {
-                                ref.read(purchaseSearchQueryProvider.notifier).state = '';
-                                ref.read(purchaseStatusFilterProvider.notifier).state = 'All';
-                              }
-                            : null,
-                      ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 100),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            final bill = bills[index];
-                            final isSelected = selectedIds.contains(bill.billNo);
-                            return AnimatedListItem(
-                              index: index,
-                              child: PurchaseBillCard(
-                                bill: bill,
-                                isSelected: isSelected,
-                                onSelectChanged: (checked) {
-                                  final next = {
-                                    ...ref.read(purchaseSelectedIdsProvider),
-                                  };
-                                  if (checked) {
-                                    next.add(bill.billNo);
-                                  } else {
-                                    next.remove(bill.billNo);
-                                  }
-                                  ref.read(purchaseSelectedIdsProvider.notifier).state = next;
-                                },
-                                onActionsTap: () {
-                                  final statusColor = bill.status == 'Cancelled'
-                                      ? const Color(0xFFEA580C)
-                                      : (bill.status == 'Deleted'
-                                          ? Colors.redAccent
-                                          : ColorManager.dashboardGreen);
-                                  InvoiceRowActionSheet.show(
-                                    context,
-                                    docNo: bill.billNo,
-                                    partyName: bill.vendor,
-                                    status: bill.status,
-                                    statusColor: statusColor,
-                                    onActionSelected: (action) =>
-                                        _handleRowAction(context, ref, bill, action),
-                                  );
-                                },
-                                onEditTap: () => context.push(AppRouter.createPurchaseBill),
-                                onDeleteTap: () {
-                                  ref
-                                      .read(purchaseBillsListProvider.notifier)
-                                      .setStatus(bill.billNo, 'Deleted');
-                                  context.showSnackBar('${bill.billNo} moved to Deleted');
-                                },
+                  SliverToBoxAdapter(
+                    child: AnimatedTabContent(
+                      tabIndex: ['All', 'Active', 'Cancelled', 'Deleted']
+                          .indexOf(statusFilter)
+                          .clamp(0, 3),
+                      child: bills.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 40),
+                              child: WebEmptyState(
+                                onResetFilters: hasFilters
+                                    ? () {
+                                        ref
+                                            .read(purchaseSearchQueryProvider
+                                                .notifier)
+                                            .state = '';
+                                        ref
+                                            .read(purchaseStatusFilterProvider
+                                                .notifier)
+                                            .state = 'All';
+                                      }
+                                    : null,
                               ),
-                            );
-                          },
-                          childCount: bills.length,
-                        ),
-                      ),
+                            )
+                          : ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(16, 2, 16, 100),
+                              itemCount: bills.length,
+                              itemBuilder: (context, index) {
+                                final bill = bills[index];
+                                final isSelected =
+                                    selectedIds.contains(bill.billNo);
+                                return AnimatedListItem(
+                                  index: index,
+                                  child: PurchaseBillCard(
+                                    bill: bill,
+                                    isSelected: isSelected,
+                                    onSelectChanged: (checked) {
+                                      final next = {
+                                        ...ref
+                                            .read(purchaseSelectedIdsProvider),
+                                      };
+                                      if (checked) {
+                                        next.add(bill.billNo);
+                                      } else {
+                                        next.remove(bill.billNo);
+                                      }
+                                      ref
+                                          .read(purchaseSelectedIdsProvider
+                                              .notifier)
+                                          .state = next;
+                                    },
+                                    onActionsTap: () {
+                                      final statusColor =
+                                          bill.status == 'Cancelled'
+                                              ? const Color(0xFFEA580C)
+                                              : (bill.status == 'Deleted'
+                                                  ? Colors.redAccent
+                                                  : ColorManager.dashboardGreen);
+                                      InvoiceRowActionSheet.show(
+                                        context,
+                                        docNo: bill.billNo,
+                                        partyName: bill.vendor,
+                                        status: bill.status,
+                                        statusColor: statusColor,
+                                        onActionSelected: (action) =>
+                                            _handleRowAction(
+                                                context, ref, bill, action),
+                                      );
+                                    },
+                                    onEditTap: () => context
+                                        .push(AppRouter.createPurchaseBill),
+                                    onDeleteTap: () {
+                                      ref
+                                          .read(purchaseBillsListProvider
+                                              .notifier)
+                                          .setStatus(bill.billNo, 'Deleted');
+                                      context.showSnackBar(
+                                          '${bill.billNo} moved to Deleted');
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
                     ),
+                  ),
                 ],
               ),
             ),

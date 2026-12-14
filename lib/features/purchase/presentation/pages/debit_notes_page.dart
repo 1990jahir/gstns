@@ -7,6 +7,7 @@ import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/animated_tab_content.dart';
 import '../../../../core/widgets/global_filter_bottom_sheet.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/module_summary_card.dart';
@@ -261,76 +262,81 @@ class DebitNotesPage extends ConsumerWidget {
                   ),
           ),
           Expanded(
-            child: notes.isEmpty
-                ? WebEmptyState(
-                    message: hasFilters
-                        ? 'No Debit Notes match your current filter.'
-                        : 'No record found.',
-                    onResetFilters: hasFilters
-                        ? () {
-                            ref
-                                .read(debitNoteSearchQueryProvider.notifier)
-                                .state = '';
-                            ref
-                                .read(debitNoteStatusFilterProvider.notifier)
-                                .state = 'All';
-                            ref
-                                .read(debitNoteStartDateProvider.notifier)
-                                .state = '';
-                            ref.read(debitNoteEndDateProvider.notifier).state =
-                                '';
-                            ref
-                                .read(debitNoteEntriesPerPageProvider.notifier)
-                                .state = 50;
-                          }
-                        : null,
-                  )
-                : RefreshIndicator(
-                    color: ColorManager.dashboardGreen,
-                    onRefresh: () =>
-                        ref.read(debitNotesNotifierProvider.notifier).refresh(),
-                    child: ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-                      itemCount: notes.length,
-                      itemBuilder: (context, index) {
-                        final dn = notes[index];
-                        final isSelected =
-                            selectedIds.contains(dn.debitNoteNo);
-                        return AnimatedListItem(
-                          index: index,
-                          child: DebitNoteCard(
-                            debitNote: dn,
-                            isSelected: isSelected,
-                            onSelectChanged: (checked) {
-                              final current = {
-                                ...ref.read(debitNoteSelectedIdsProvider),
-                              };
-                              if (checked) {
-                                current.add(dn.debitNoteNo);
-                              } else {
-                                current.remove(dn.debitNoteNo);
-                              }
+            child: AnimatedTabContent(
+              tabIndex: ['All', 'Active', 'Cancelled', 'Deleted']
+                  .indexOf(statusFilter)
+                  .clamp(0, 3),
+              child: notes.isEmpty
+                  ? WebEmptyState(
+                      message: hasFilters
+                          ? 'No Debit Notes match your current filter.'
+                          : 'No record found.',
+                      onResetFilters: hasFilters
+                          ? () {
                               ref
-                                  .read(debitNoteSelectedIdsProvider.notifier)
-                                  .state = current;
-                            },
-                            onStatusActionsTap: () {
-                              DebitNoteActionSheet.show(
-                                context,
-                                note: dn,
-                                onActionSelected: (action) =>
-                                    _handleRowAction(context, ref, dn, action),
-                              );
-                            },
-                            onEditTap: () => context.push(
-                              AppRouter.createDebitNote,
-                              extra: dn,
+                                  .read(debitNoteSearchQueryProvider.notifier)
+                                  .state = '';
+                              ref
+                                  .read(debitNoteStatusFilterProvider.notifier)
+                                  .state = 'All';
+                              ref
+                                  .read(debitNoteStartDateProvider.notifier)
+                                  .state = '';
+                              ref.read(debitNoteEndDateProvider.notifier).state =
+                                  '';
+                              ref
+                                  .read(debitNoteEntriesPerPageProvider.notifier)
+                                  .state = 50;
+                            }
+                          : null,
+                    )
+                  : RefreshIndicator(
+                      color: ColorManager.dashboardGreen,
+                      onRefresh: () =>
+                          ref.read(debitNotesNotifierProvider.notifier).refresh(),
+                      child: ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
+                        itemCount: notes.length,
+                        itemBuilder: (context, index) {
+                          final dn = notes[index];
+                          final isSelected =
+                              selectedIds.contains(dn.debitNoteNo);
+                          return AnimatedListItem(
+                            index: index,
+                            child: DebitNoteCard(
+                              debitNote: dn,
+                              isSelected: isSelected,
+                              onSelectChanged: (checked) {
+                                final current = {
+                                  ...ref.read(debitNoteSelectedIdsProvider),
+                                };
+                                if (checked) {
+                                  current.add(dn.debitNoteNo);
+                                } else {
+                                  current.remove(dn.debitNoteNo);
+                                }
+                                ref
+                                    .read(debitNoteSelectedIdsProvider.notifier)
+                                    .state = current;
+                              },
+                              onStatusActionsTap: () {
+                                DebitNoteActionSheet.show(
+                                  context,
+                                  note: dn,
+                                  onActionSelected: (action) =>
+                                      _handleRowAction(context, ref, dn, action),
+                                );
+                              },
+                              onEditTap: () => context.push(
+                                AppRouter.createDebitNote,
+                                extra: dn,
+                              ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-                  ),
+            ),
           ),
         ],
       ),
