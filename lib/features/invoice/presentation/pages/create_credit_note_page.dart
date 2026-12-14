@@ -5,7 +5,9 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
+import '../../../../core/widgets/global_select_field.dart';
 
 /// Modern Create Credit Note / Sales Return Page matching website fields.
 class CreateCreditNotePage extends StatefulWidget {
@@ -79,6 +81,10 @@ class _CreateCreditNotePageState extends State<CreateCreditNotePage> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.createCreditNote,
           style: getBoldStyle(
@@ -132,40 +138,13 @@ class _CreateCreditNotePageState extends State<CreateCreditNotePage> {
             padding: const EdgeInsets.all(16),
             children: [
               // Customer Selection
-              Text(
-                'Customer / Buyer *',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _selectedCustomer,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _customers.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _selectedCustomer = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: 'Customer / Buyer *',
+                hintText: 'Select Customer',
+                value: _selectedCustomer,
+                items: _customers,
+                prefixIcon: Icons.storefront_outlined,
+                onChanged: (val) => setState(() => _selectedCustomer = val),
               ),
               const SizedBox(height: 16),
 
@@ -197,129 +176,68 @@ class _CreateCreditNotePageState extends State<CreateCreditNotePage> {
               ),
               const SizedBox(height: 16),
 
-              // Original Invoice Reference
+              // Original Invoice Reference (full width prevents long label collision)
+              GlobalInputField(
+                controller: _originalInvoiceNoController,
+                label: StringManager.originalInvoiceNo,
+                hintText: 'e.g. INV-2026-001',
+                prefixIcon: Icons.receipt_long_rounded,
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) {
+                    return StringManager.fieldRequired;
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 14),
+              GlobalInputField(
+                controller: _originalDateController,
+                label: 'Original Invoice Date',
+                hintText: 'DD/MM/YYYY',
+                prefixIcon: Icons.event_available_rounded,
+              ),
+              const SizedBox(height: 14),
+
+              // Reason Selector
+              GlobalSelectField(
+                label: StringManager.reasonForReturn,
+                hintText: 'Select Reason',
+                value: _reason,
+                items: _reasons,
+                prefixIcon: Icons.assignment_return_outlined,
+                onChanged: (val) => setState(() => _reason = val),
+              ),
+              const SizedBox(height: 14),
+
+              // Credit Amount & GST Rate (spacious 3:2 flex ratio)
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: GlobalInputField(
-                      controller: _originalInvoiceNoController,
-                      label: StringManager.originalInvoiceNo,
-                      hintText: 'e.g. INV-2026-001',
-                      prefixIcon: Icons.receipt_long_rounded,
-                      validator: (val) {
-                        if (val == null || val.trim().isEmpty) return StringManager.fieldRequired;
-                        return null;
-                      },
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: GlobalInputField(
-                      controller: _originalDateController,
-                      label: 'Original Inv Date',
-                      hintText: 'DD/MM/YYYY',
-                      prefixIcon: Icons.event_available_rounded,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              // Reason Dropdown
-              Text(
-                StringManager.reasonForReturn,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _reason,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _reasons.map((r) => DropdownMenuItem(value: r, child: Text(r))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _reason = val);
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              // Credit Amount & GST Rate
-              Row(
-                children: [
-                  Expanded(
+                    flex: 3,
                     child: GlobalInputField(
                       controller: _amountController,
-                      label: 'Credit Taxable Value (₹) *',
+                      label: 'Credit Value (₹) *',
                       hintText: 'e.g. 15000',
                       prefixIcon: Icons.currency_rupee_rounded,
                       keyboardType: TextInputType.number,
                       validator: (val) {
-                        if (val == null || val.trim().isEmpty) return StringManager.fieldRequired;
+                        if (val == null || val.trim().isEmpty) {
+                          return StringManager.fieldRequired;
+                        }
                         return null;
                       },
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'GST Tax Slab *',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                            ),
-                          ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              value: _taxRate,
-                              isExpanded: true,
-                              dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: isDark ? Colors.white : const Color(0xFF0F172A),
-                              ),
-                              items: _taxRates.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
-                              onChanged: (val) {
-                                if (val != null) setState(() => _taxRate = val);
-                              },
-                            ),
-                          ),
-                        ),
-                      ],
+                    child: GlobalSelectField(
+                      label: 'GST Tax Slab *',
+                      hintText: 'Select Slab',
+                      value: _taxRate,
+                      items: _taxRates,
+                      prefixIcon: Icons.percent_rounded,
+                      onChanged: (val) => setState(() => _taxRate = val),
                     ),
                   ),
                 ],
@@ -327,40 +245,13 @@ class _CreateCreditNotePageState extends State<CreateCreditNotePage> {
               const SizedBox(height: 16),
 
               // Adjustment Mode
-              Text(
-                'Adjustment Mode *',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _adjustmentMode,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _adjustmentModes.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _adjustmentMode = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: 'Adjustment Mode *',
+                hintText: 'Select Adjustment Mode',
+                value: _adjustmentMode,
+                items: _adjustmentModes,
+                prefixIcon: Icons.tune_rounded,
+                onChanged: (val) => setState(() => _adjustmentMode = val),
               ),
               const SizedBox(height: 16),
 

@@ -1,132 +1,110 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/res/color_manager.dart';
+import '../../data/models/invoice_models.dart';
+import '../../domain/repositories/invoice_repository.dart';
 
-/// Presentation model representing a Tax Invoice matching the GSTSOF web table columns:
-/// SL. No, Action, Date, Invoice No., Customer Name, GSTIN, Taxable Amount, Total Tax, Invoice Amount, Status, Due Date
-class InvoiceModel {
-  final int slNo;
-  final String invoiceNo;
-  final String date;
-  final String customerName;
-  final String gstin;
-  final String taxableAmount;
-  final String totalTax;
-  final String invoiceAmount;
-  final String status;
-  final String dueDate;
-  final Color statusColor;
+export '../../data/models/invoice_models.dart';
 
-  const InvoiceModel({
-    required this.slNo,
-    required this.invoiceNo,
-    required this.date,
-    required this.customerName,
-    required this.gstin,
-    required this.taxableAmount,
-    required this.totalTax,
-    required this.invoiceAmount,
-    required this.status,
-    required this.dueDate,
-    required this.statusColor,
-  });
+/// Provider for InvoiceRepository singleton instance.
+final invoiceRepositoryProvider = Provider((ref) => InvoiceRepository());
+
+class InvoicesNotifier extends StateNotifier<List<InvoiceModel>> {
+  InvoicesNotifier()
+      : super(
+          const [
+            InvoiceModel(
+              slNo: 1,
+              invoiceNo: 'INV-2026-001',
+              date: '24/10/2026',
+              customerName: 'GE T&D INDIA LIMITED',
+              gstin: '05AAACG2115R1ZN',
+              ewbNo: 'N/A',
+              taxableAmount: '₹ 1,22,881.35',
+              totalTax: '₹ 22,118.65',
+              invoiceAmount: '₹ 1,45,000.00',
+              status: 'Unpaid',
+              dueDate: '07/11/2026',
+              statusColor: Colors.orange,
+            ),
+            InvoiceModel(
+              slNo: 2,
+              invoiceNo: 'INV-2026-002',
+              date: '20/10/2026',
+              customerName: 'Sharma Enterprises',
+              gstin: '07AABCS1429B1Z8',
+              ewbNo: 'N/A',
+              taxableAmount: '₹ 41,101.69',
+              totalTax: '₹ 7,398.31',
+              invoiceAmount: '₹ 48,500.00',
+              status: 'Paid',
+              dueDate: '04/11/2026',
+              statusColor: ColorManager.dashboardGreen,
+            ),
+            InvoiceModel(
+              slNo: 3,
+              invoiceNo: 'INV-2026-003',
+              date: '15/10/2026',
+              customerName: 'Bengal Tech Solutions',
+              gstin: '19AABCB2231C1ZS',
+              ewbNo: 'N/A',
+              taxableAmount: '₹ 2,37,288.14',
+              totalTax: '₹ 42,711.86',
+              invoiceAmount: '₹ 2,80,000.00',
+              status: 'Overdue',
+              dueDate: '29/10/2026',
+              statusColor: Colors.redAccent,
+            ),
+          ],
+        );
+
+  Color _colorForStatus(String status) {
+    switch (status) {
+      case 'Paid':
+      case 'Active':
+        return ColorManager.dashboardGreen;
+      case 'Cancelled':
+        return const Color(0xFFEA580C);
+      case 'Deleted':
+        return Colors.redAccent;
+      case 'Overdue':
+        return Colors.redAccent;
+      default:
+        return Colors.orange;
+    }
+  }
+
+  void setStatus(String invoiceNo, String newStatus) {
+    state = [
+      for (final inv in state)
+        if (inv.invoiceNo == invoiceNo)
+          inv.copyWith(status: newStatus, statusColor: _colorForStatus(newStatus))
+        else
+          inv,
+    ];
+  }
+
+  void setBulkStatus(Set<String> invoiceNos, String newStatus) {
+    state = [
+      for (final inv in state)
+        if (invoiceNos.contains(inv.invoiceNo))
+          inv.copyWith(status: newStatus, statusColor: _colorForStatus(newStatus))
+        else
+          inv,
+    ];
+  }
+
+  Future<void> refresh() async {
+    await Future.delayed(const Duration(milliseconds: 450));
+  }
 }
 
-/// Presentation model representing a Credit Note matching the GSTSOF web table columns:
-/// SL. No, Action, Date, Credit Note No., Original Invoice No., Customer Name, Reason, Credit Amount, Status
-class CreditNoteModel {
-  final int slNo;
-  final String creditNoteNo;
-  final String originalInvoice;
-  final String partyName;
-  final String date;
-  final String reason;
-  final String amount;
-  final String status;
-  final Color statusColor;
-
-  const CreditNoteModel({
-    required this.slNo,
-    required this.creditNoteNo,
-    required this.originalInvoice,
-    required this.partyName,
-    required this.date,
-    required this.reason,
-    required this.amount,
-    required this.status,
-    required this.statusColor,
-  });
-}
-
-/// Presentation model representing a Delivery Challan matching the GSTSOF web table columns:
-/// SL. No, Action, Date, Challan No., Consignee Name, Vehicle No., Goods Type, Approximate Value, Status
-class DeliveryChallanModel {
-  final int slNo;
-  final String challanNo;
-  final String receiverName;
-  final String date;
-  final String vehicleNo;
-  final String goodsType;
-  final String approxValue;
-  final String status;
-  final Color statusColor;
-
-  const DeliveryChallanModel({
-    required this.slNo,
-    required this.challanNo,
-    required this.receiverName,
-    required this.date,
-    required this.vehicleNo,
-    required this.goodsType,
-    required this.approxValue,
-    required this.status,
-    required this.statusColor,
-  });
-}
-
-final invoicesProvider = Provider<List<InvoiceModel>>((ref) {
-  return const [
-    InvoiceModel(
-      slNo: 1,
-      invoiceNo: 'INV-2026-001',
-      date: '24/10/2026',
-      customerName: 'GE T&D INDIA LIMITED',
-      gstin: '05AAACG2115R1ZN',
-      taxableAmount: '₹ 1,22,881.35',
-      totalTax: '₹ 22,118.65',
-      invoiceAmount: '₹ 1,45,000.00',
-      status: 'Unpaid',
-      dueDate: '07/11/2026',
-      statusColor: Colors.orange,
-    ),
-    InvoiceModel(
-      slNo: 2,
-      invoiceNo: 'INV-2026-002',
-      date: '20/10/2026',
-      customerName: 'Sharma Enterprises',
-      gstin: '07AABCS1429B1Z8',
-      taxableAmount: '₹ 41,101.69',
-      totalTax: '₹ 7,398.31',
-      invoiceAmount: '₹ 48,500.00',
-      status: 'Paid',
-      dueDate: '04/11/2026',
-      statusColor: ColorManager.primaryGreen,
-    ),
-    InvoiceModel(
-      slNo: 3,
-      invoiceNo: 'INV-2026-003',
-      date: '15/10/2026',
-      customerName: 'Bengal Tech Solutions',
-      gstin: '19AABCB2231C1ZS',
-      taxableAmount: '₹ 2,37,288.14',
-      totalTax: '₹ 42,711.86',
-      invoiceAmount: '₹ 2,80,000.00',
-      status: 'Overdue',
-      dueDate: '29/10/2026',
-      statusColor: Colors.redAccent,
-    ),
-  ];
+final invoicesProvider =
+    StateNotifierProvider<InvoicesNotifier, List<InvoiceModel>>((ref) {
+  return InvoicesNotifier();
 });
+
+final invoiceSelectedIdsProvider = StateProvider<Set<String>>((ref) => {});
 
 // Search & Filter Providers for Invoices
 final invoiceEntriesPerPageProvider = StateProvider<int>((ref) => 50);

@@ -5,7 +5,9 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
+import '../../../../core/widgets/global_select_field.dart';
 
 /// Modern Create Delivery Challan Page (Rule 55 CGST Rules) matching website fields.
 class CreateDeliveryChallanPage extends StatefulWidget {
@@ -79,6 +81,10 @@ class _CreateDeliveryChallanPageState extends State<CreateDeliveryChallanPage> {
           ? const Color(0xFF0F172A)
           : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.createDeliveryChallan,
           style: getBoldStyle(
@@ -171,48 +177,13 @@ class _CreateDeliveryChallanPageState extends State<CreateDeliveryChallanPage> {
               const SizedBox(height: 16),
 
               // Purpose of Transportation
-              Text(
-                StringManager.challanPurpose,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark
-                      ? const Color(0xFF94A3B8)
-                      : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark
-                        ? const Color(0xFF334155)
-                        : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _challanPurpose,
-                    isExpanded: true,
-                    dropdownColor: isDark
-                        ? const Color(0xFF1E293B)
-                        : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _purposes
-                        .map((p) => DropdownMenuItem(value: p, child: Text(p)))
-                        .toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _challanPurpose = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: StringManager.challanPurpose,
+                hintText: 'Select Purpose',
+                value: _challanPurpose,
+                items: _purposes,
+                prefixIcon: Icons.local_shipping_outlined,
+                onChanged: (val) => setState(() => _challanPurpose = val),
               ),
               const SizedBox(height: 16),
 

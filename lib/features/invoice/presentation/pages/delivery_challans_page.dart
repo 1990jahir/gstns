@@ -7,96 +7,128 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/global_filter_bottom_sheet.dart';
+import '../../../../core/widgets/module_page_header.dart';
+import '../../../../core/widgets/module_summary_card.dart';
 import '../../../../core/widgets/web_empty_state.dart';
-import '../../../../core/widgets/web_filter_toolbar.dart';
-import '../../../../core/widgets/web_refresh_button.dart';
-import '../../../../core/widgets/web_section_banner.dart';
 import '../providers/invoice_provider.dart';
 import '../widgets/delivery_challan_card.dart';
 
-/// Modern Delivery Challans Page matching the GSTSOF web portal design:
-/// - Screen title: Delivery Challans
-/// - Top right: Refresh button (Blue pill with sync icon)
-/// - Filter Toolbar: Show [50], Start Date, End Date, [ Q green button ], Search By [ Challan No. v ], Search [ input Q ]
-/// - Section Banner: Green box icon, "Delivery Challans", subtitle, action button: "+ Create Delivery Challan"
-/// - Table list with exact web fields: SL. No, Action, Date, Challan No., Consignee Name, Vehicle No., Goods Type, Approximate Value, Status
+/// Dashboard-inspired Delivery Challans Page with Forest Green header, overlapping KPI summary,
+/// bottom-sheet search & filter, staggered animations, and 100% web field parity.
 class DeliveryChallansPage extends ConsumerWidget {
   const DeliveryChallansPage({super.key});
+
+  void _openFilterSheet(BuildContext context, WidgetRef ref) {
+    GlobalFilterBottomSheet.show(
+      context,
+      title: 'Search & Filter Challans',
+      hintText: 'Search by challan no, consignee, vehicle...',
+      initialQuery: ref.read(challanSearchQueryProvider),
+      searchByOptions: const ['Challan No.', 'Consignee', 'Vehicle No.'],
+      selectedSearchBy: ref.read(challanSearchByProvider),
+      onSearchByChanged: (v) => ref.read(challanSearchByProvider.notifier).state = v,
+      startDate: ref.read(challanStartDateProvider),
+      endDate: ref.read(challanEndDateProvider),
+      onStartDateChanged: (v) => ref.read(challanStartDateProvider.notifier).state = v,
+      onEndDateChanged: (v) => ref.read(challanEndDateProvider.notifier).state = v,
+      entriesPerPage: ref.read(challanEntriesPerPageProvider),
+      onEntriesPerPageChanged: (v) => ref.read(challanEntriesPerPageProvider.notifier).state = v,
+      onSearchChanged: (val) => ref.read(challanSearchQueryProvider.notifier).state = val,
+      onReset: () {
+        ref.read(challanSearchQueryProvider.notifier).state = '';
+        ref.read(challanStartDateProvider.notifier).state = '';
+        ref.read(challanEndDateProvider.notifier).state = '';
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final challans = ref.watch(filteredDeliveryChallansProvider);
-    final entriesPerPage = ref.watch(challanEntriesPerPageProvider);
-    final searchBy = ref.watch(challanSearchByProvider);
-    final searchQuery = ref.watch(challanSearchQueryProvider);
-    final startDate = ref.watch(challanStartDateProvider);
-    final endDate = ref.watch(challanEndDateProvider);
+    final query = ref.watch(challanSearchQueryProvider);
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        title: Text(
-          StringManager.deliveryChallans,
-          style: getBoldStyle(
-            fontSize: FontManager.s18,
-            color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
-          ),
+      backgroundColor: isDark ? ColorManager.darkBackgroundApp : const Color(0xFFF4F6F8),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab_delivery_challans',
+        onPressed: () => context.push(AppRouter.createDeliveryChallan),
+        backgroundColor: ColorManager.primaryGreen,
+        icon: const Icon(Icons.add_rounded, color: Colors.white),
+        label: Text(
+          StringManager.createDeliveryChallan,
+          style: getBoldStyle(fontSize: FontManager.s14, color: Colors.white),
         ),
-        backgroundColor: isDark ? ColorManager.darkCard : Colors.white,
-        elevation: 0,
-        actions: [
-          WebRefreshButton(
-            onRefresh: () => context.showSnackBar('Refreshing delivery challans...'),
+      ),
+      body: Column(
+        children: [
+          ModulePageHeader(
+            title: StringManager.deliveryChallans,
+            subtitle: '${challans.length} Active Challans • Goods Movement',
+            hasActiveFilters: query.isNotEmpty,
+            bottomPadding: 14,
+            onSearchTap: () => _openFilterSheet(context, ref),
+            onRefreshTap: () => context.showSnackBar('Refreshing delivery challans...'),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              color: ColorManager.primaryGreen,
+              onRefresh: () async {
+                await Future.delayed(const Duration(milliseconds: 500));
+                if (!context.mounted) return;
+                context.showSnackBar('Delivery challans refreshed');
+              },
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                      child: ModuleSummaryCard(
+                        label: 'Challan Dispatch Value',
+                        heroValue: '₹ 5,25,000.00',
+                        heroSuffix: '${challans.length} challans',
+                        badgeText: 'E-Way Linked',
+                        leftTitle: 'In Transit',
+                        leftValue: '₹ 3,45,000.00',
+                        leftColor: Colors.blue,
+                        leftRatio: 0.66,
+                        rightTitle: 'Delivered',
+                        rightValue: '₹ 1,80,000.00',
+                        rightColor: ColorManager.primaryGreen,
+                        rightRatio: 0.34,
+                      ),
+                    ),
+                  ),
+                  if (challans.isEmpty)
+                    SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: WebEmptyState(
+                        onResetFilters: query.isNotEmpty
+                            ? () => ref.read(challanSearchQueryProvider.notifier).state = ''
+                            : null,
+                      ),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 100),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) => AnimatedListItem(
+                            index: index,
+                            child: DeliveryChallanCard(challan: challans[index]),
+                          ),
+                          childCount: challans.length,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ],
-      ),
-      body: SafeArea(
-        top: false,
-        bottom: true,
-        child: Column(
-          children: [
-            WebFilterToolbar(
-              entriesPerPage: entriesPerPage,
-              onEntriesPerPageChanged: (val) {
-                if (val != null) ref.read(challanEntriesPerPageProvider.notifier).state = val;
-              },
-              startDate: startDate,
-              onStartDateChanged: (val) => ref.read(challanStartDateProvider.notifier).state = val,
-              endDate: endDate,
-              onEndDateChanged: (val) => ref.read(challanEndDateProvider.notifier).state = val,
-              onDateSearchPressed: () => context.showSnackBar('Applying challan date filters...'),
-              searchBy: searchBy,
-              searchByOptions: const ['Challan No.', 'Consignee', 'Vehicle No.'],
-              onSearchByChanged: (val) {
-                if (val != null) ref.read(challanSearchByProvider.notifier).state = val;
-              },
-              searchQuery: searchQuery,
-              onSearchQueryChanged: (val) => ref.read(challanSearchQueryProvider.notifier).state = val,
-              searchHint: 'Search challans...',
-            ),
-
-            WebSectionBanner(
-              icon: Icons.local_shipping_rounded,
-              title: StringManager.deliveryChallans,
-              subtitle: StringManager.deliveryChallansSubtitle,
-              actionLabel: StringManager.createDeliveryChallan,
-              onActionPressed: () => context.push(AppRouter.createDeliveryChallan),
-            ),
-
-            Expanded(
-              child: challans.isEmpty
-                  ? const WebEmptyState()
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
-                      itemCount: challans.length,
-                      itemBuilder: (context, index) {
-                        return DeliveryChallanCard(challan: challans[index]);
-                      },
-                    ),
-            ),
-          ],
-        ),
       ),
     );
   }

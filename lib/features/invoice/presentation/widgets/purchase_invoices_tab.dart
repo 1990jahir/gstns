@@ -107,14 +107,14 @@ class PurchaseInvoicesTab extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: status == 'Approved' ? Colors.green.withValues(alpha: 0.15) : Colors.orange.withValues(alpha: 0.15),
+                  color: status == 'Approved' ? ColorManager.dashboardGreen.withValues(alpha: 0.15) : Colors.orange.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
                   status,
                   style: getBoldStyle(
                     fontSize: FontManager.s12,
-                    color: status == 'Approved' ? Colors.green : Colors.orange,
+                    color: status == 'Approved' ? ColorManager.dashboardGreen : Colors.orange,
                   ),
                 ),
               ),
