@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/string_manager.dart';
 
 /// High-fidelity Login Header widget with logo glow/gradient aura.
@@ -23,38 +24,38 @@ class LoginHeader extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             Container(
-              width: 90,
-              height: 90,
+              width: 76,
+              height: 76,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    const Color(0xFF10B981).withValues(alpha: 0.3),
-                    const Color(0xFFF97316).withValues(alpha: 0.15),
+                    ColorManager.dashboardGreen.withValues(alpha: 0.28),
+                    const Color(0xFFF97316).withValues(alpha: 0.14),
                     Colors.transparent,
                   ],
                 ),
               ),
             ),
             Container(
-              width: 72,
-              height: 72,
+              width: 62,
+              height: 62,
               decoration: BoxDecoration(
                 color: isDark ? const Color(0xFF1E293B) : Colors.white,
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 15,
-                    offset: const Offset(0, 5),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
               child: Center(
                 child: Image.asset(
                   'assets/png_images/logo_icon.png',
-                  width: 40,
-                  height: 40,
+                  width: 36,
+                  height: 36,
                   fit: BoxFit.contain,
                   errorBuilder: (context, error, stackTrace) => Text(
                     'G',
@@ -63,7 +64,7 @@ class LoginHeader extends StatelessWidget {
                       fontWeight: FontWeight.bold,
                       foreground: Paint()
                         ..shader = const LinearGradient(
-                          colors: [Color(0xFFF97316), Color(0xFF10B981)],
+                          colors: [Color(0xFFF97316), ColorManager.dashboardGreen],
                         ).createShader(const Rect.fromLTWH(0.0, 0.0, 50.0, 50.0)),
                     ),
                   ),
@@ -72,7 +73,7 @@ class LoginHeader extends StatelessWidget {
             ),
           ],
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         Text(
           title ?? StringManager.welcomeBack,
           style: TextStyle(

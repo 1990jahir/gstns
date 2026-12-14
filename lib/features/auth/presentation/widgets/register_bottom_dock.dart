@@ -4,7 +4,7 @@ import '../../../../core/res/string_manager.dart';
 
 /// Bottom Dock containing the Primary Action Button and Login Navigation
 /// Styled in alignment with the app's official Forest Green theme:
-/// - Gradient from ColorManager.primaryGreen to ColorManager.accentGreen
+/// - Gradient from ColorManager.dashboardGreenDark to ColorManager.dashboardGreen
 /// - Theme-colored glow shadow
 /// - Clean forward icon and smooth loading state
 class RegisterBottomDock extends StatelessWidget {
@@ -55,20 +55,20 @@ class RegisterBottomDock extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // Primary Theme Gradient Button
+          // Primary Theme Gradient Button using ColorManager.dashboardGreen
           Container(
             width: double.infinity,
             height: 54,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
               gradient: const LinearGradient(
-                colors: [ColorManager.primaryGreen, ColorManager.accentGreen],
+                colors: [ColorManager.dashboardGreenDark, ColorManager.dashboardGreen],
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: ColorManager.primaryGreen.withValues(alpha: 0.38),
+                  color: ColorManager.dashboardGreen.withValues(alpha: 0.38),
                   blurRadius: 18,
                   offset: const Offset(0, 6),
                 ),
@@ -138,7 +138,7 @@ class RegisterBottomDock extends StatelessWidget {
                       TextSpan(
                         text: customFooterAction ?? StringManager.signInLink,
                         style: const TextStyle(
-                          color: ColorManager.primaryGreen,
+                          color: ColorManager.dashboardGreen,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

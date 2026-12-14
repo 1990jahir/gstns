@@ -24,11 +24,11 @@ class AuthButton extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         gradient: const LinearGradient(
-          colors: [Color(0xFF00C853), Color(0xFF00B050)],
+          colors: [ColorManager.dashboardGreenDark, ColorManager.dashboardGreen],
         ),
         boxShadow: [
           BoxShadow(
-            color: ColorManager.primaryGreen.withValues(alpha: 0.3),
+            color: ColorManager.dashboardGreen.withValues(alpha: 0.3),
             blurRadius: 12,
             offset: const Offset(0, 6),
           ),

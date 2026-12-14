@@ -79,13 +79,13 @@ class _RegisterSuccessPaneState extends State<RegisterSuccessPane>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   gradient: const LinearGradient(
-                    colors: [ColorManager.primaryGreen, ColorManager.accentGreen],
+                    colors: [ColorManager.dashboardGreenDark, ColorManager.dashboardGreen],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: ColorManager.primaryGreen.withValues(alpha: 0.38),
+                      color: ColorManager.dashboardGreen.withValues(alpha: 0.38),
                       blurRadius: 22,
                       offset: const Offset(0, 8),
                     ),

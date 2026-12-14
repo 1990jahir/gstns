@@ -28,7 +28,7 @@ class PasswordStrengthMeter extends StatelessWidget {
       case 3:
         return const Color(0xFFE3B500);
       case 4:
-        return ColorManager.authBrand;
+        return ColorManager.dashboardGreen;
       default:
         return Colors.transparent;
     }

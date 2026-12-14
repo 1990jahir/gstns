@@ -7,6 +7,7 @@ import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../providers/auth_provider.dart';
 import '../providers/register_provider.dart';
@@ -173,9 +174,11 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_rounded, color: isDark ? Colors.white : Colors.black87),
-          onPressed: () {
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        leading: AppBackButton.appBarLeading(
+          context,
+          onTap: () {
             ref.read(registerNotifierProvider.notifier).clearError();
             context.pop();
           },
@@ -214,7 +217,7 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                         width: 64,
                         height: 64,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF25D366).withValues(alpha: 0.12),
+                          color: ColorManager.dashboardGreen.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: Center(
@@ -225,7 +228,7 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
                             errorBuilder: (context, error, stackTrace) => const Icon(
                               Icons.message_rounded,
                               size: 32,
-                              color: Color(0xFF25D366),
+                              color: ColorManager.dashboardGreen,
                             ),
                           ),
                         ),

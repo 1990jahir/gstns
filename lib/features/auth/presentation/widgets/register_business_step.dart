@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
@@ -9,6 +8,7 @@ import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/custom_footer.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import '../../../../core/widgets/global_loader.dart';
+import '../../../../core/widgets/global_select_field.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/step_indicator.dart';
 import 'register_header.dart';
@@ -86,42 +86,15 @@ class _RegisterBusinessStepState extends ConsumerState<RegisterBusinessStep> {
           const StepIndicator(currentStep: 0),
           const SizedBox(height: 28),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      StringManager.accountType,
-                      style: getMediumStyle(
-                        fontSize: FontManager.s13,
-                        color: widget.isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
-                      decoration: BoxDecoration(
-                        color: widget.isDark ? ColorManager.darkSurface : Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: widget.isDark ? ColorManager.darkBorder : const Color(0xFFE5E7EB)),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          value: widget.accountType,
-                          isExpanded: true,
-                          dropdownColor: widget.isDark ? ColorManager.darkCard : Colors.white,
-                          items: ['Registered', 'Unregistered', 'Composition']
-                              .map((type) => DropdownMenuItem(
-                                    value: type,
-                                    child: Text(type, style: getRegularStyle(fontSize: FontManager.s14, color: widget.isDark ? Colors.white : Colors.black87)),
-                                  ))
-                              .toList(),
-                          onChanged: widget.onAccountTypeChanged,
-                        ),
-                      ),
-                    ),
-                  ],
+                child: GlobalSelectField(
+                  label: StringManager.accountType,
+                  hintText: 'Select Account Type',
+                  value: widget.accountType,
+                  items: const ['Registered', 'Unregistered', 'Composition'],
+                  onChanged: (v) => widget.onAccountTypeChanged(v),
                 ),
               ),
               const SizedBox(width: 16),

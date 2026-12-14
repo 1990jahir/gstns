@@ -24,7 +24,7 @@ class RegisterHeader extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    const Color(0xFF10B981).withValues(alpha: 0.3),
+                    ColorManager.dashboardGreen.withValues(alpha: 0.3),
                     const Color(0xFFF97316).withValues(alpha: 0.15),
                     Colors.transparent,
                   ],

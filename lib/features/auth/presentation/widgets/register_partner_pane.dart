@@ -79,11 +79,11 @@ class RegisterPartnerPane extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
             color: isDark
-                ? ColorManager.primaryGreen.withValues(alpha: 0.12)
-                : const Color(0xFFECFDF5),
+                ? ColorManager.dashboardGreen.withValues(alpha: 0.12)
+                : ColorManager.dashboardGreen.withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
-              color: ColorManager.primaryGreen.withValues(alpha: 0.25),
+              color: ColorManager.dashboardGreen.withValues(alpha: 0.25),
             ),
           ),
           child: Row(
@@ -91,12 +91,12 @@ class RegisterPartnerPane extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: ColorManager.primaryGreen.withValues(alpha: 0.2),
+                  color: ColorManager.dashboardGreen.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.workspace_premium_rounded,
-                  color: Color(0xFF10B981),
+                  color: ColorManager.dashboardGreen,
                   size: 22,
                 ),
               ),
@@ -110,7 +110,7 @@ class RegisterPartnerPane extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF059669),
+                        color: ColorManager.dashboardGreen,
                       ),
                     ),
                     const SizedBox(height: 2),

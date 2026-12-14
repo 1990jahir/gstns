@@ -96,66 +96,64 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     return Scaffold(
       backgroundColor: isDark ? ColorManager.darkBackgroundApp : ColorManager.lightBackgroundApp,
       body: SafeArea(
-        top: false,
-        bottom: true,
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(24.0, MediaQuery.paddingOf(context).top + 16.0, 24.0, 24.0),
+            padding: const EdgeInsets.fromLTRB(18.0, 6.0, 18.0, 20.0),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // Top Action (Theme Mode Toggle)
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: GestureDetector(
-                      onTap: () {
-                        ref.read(themeModeProvider.notifier).state = !isDarkMode;
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: isDark ? ColorManager.darkCardSurface : Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: ColorManager.primaryGreen.withValues(alpha: isDark ? 0.3 : 0.08),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          isDarkMode ? Icons.light_mode_rounded : Icons.nightlight_round,
-                          size: 20,
-                          color: isDarkMode ? Colors.amber : Colors.black87,
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
                   // Professional Card Container holding Login form with theme-colored shadow
                   Container(
-                    padding: const EdgeInsets.all(28.0),
+                    padding: const EdgeInsets.fromLTRB(22.0, 14.0, 22.0, 22.0),
                     decoration: BoxDecoration(
                       color: isDark ? ColorManager.darkCardSurface : Colors.white,
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(24),
                       border: Border.all(
                         color: isDark ? ColorManager.darkBorderColor : Colors.grey.withValues(alpha: 0.15),
                       ),
                       boxShadow: [
                         BoxShadow(
                           color: ColorManager.primaryGreen.withValues(alpha: isDark ? 0.25 : 0.08),
-                          blurRadius: 30,
-                          offset: const Offset(0, 10),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
                         ),
                       ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        // Top-right compact theme mode toggle inside card
+                        Align(
+                          alignment: Alignment.topRight,
+                          child: InkWell(
+                            onTap: () {
+                              ref.read(themeModeProvider.notifier).state = !isDarkMode;
+                            },
+                            borderRadius: BorderRadius.circular(20),
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: isDark
+                                    ? ColorManager.darkSurface
+                                    : const Color(0xFFF8FAFC),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isDark
+                                      ? ColorManager.darkBorder
+                                      : const Color(0xFFE2E8F0),
+                                ),
+                              ),
+                              child: Icon(
+                                isDarkMode ? Icons.light_mode_rounded : Icons.nightlight_round,
+                                size: 18,
+                                color: isDarkMode ? Colors.amber : const Color(0xFF334155),
+                              ),
+                            ),
+                          ),
+                        ),
                         // Login Header with dynamic title and subtitle
                         LoginHeader(
                           title: isClient ? StringManager.welcomeBack : StringManager.partnerLoginTitle,
@@ -163,7 +161,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ? StringManager.clientPortalSubtitle
                               : StringManager.partnerPortalSubtitle,
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 16),
 
                         // Dual-Tab Role Switch (Client vs Partner)
                         AuthRoleSegmentedSwitch(
@@ -174,23 +172,26 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             });
                           },
                         ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 18),
 
                         // Dynamic Tab Content
                         if (isClient) _buildClientLoginForm(isDark, authState) else _buildPartnerLoginForm(isDark, authState),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
 
-                  // Register Footer
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  // Register Footer (Wrap prevents right-edge clipping on Partner tab)
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 4,
+                    runSpacing: 4,
                     children: [
                       Text(
                         isClient ? StringManager.newToPlatform : StringManager.alreadyPartner,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 13.5,
                           color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF6B7280),
                         ),
                       ),
@@ -204,9 +205,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         child: Text(
                           isClient ? StringManager.createAnAccount : StringManager.joinPartnerNetwork,
                           style: const TextStyle(
-                            fontSize: 14,
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF10B981),
+                            color: ColorManager.dashboardGreen,
                           ),
                         ),
                       ),
@@ -267,7 +268,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     width: 20,
                     child: Checkbox(
                       value: authState.rememberMe,
-                      activeColor: const Color(0xFF10B981),
+                      activeColor: ColorManager.dashboardGreen,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4),
                       ),
@@ -293,7 +294,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   StringManager.forgotPassword,
                   style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF10B981),
+                    color: ColorManager.dashboardGreen,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -369,11 +370,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: isDark
-                  ? ColorManager.primaryGreen.withValues(alpha: 0.12)
-                  : const Color(0xFFECFDF5),
+                  ? ColorManager.dashboardGreen.withValues(alpha: 0.12)
+                  : ColorManager.dashboardGreen.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: ColorManager.primaryGreen.withValues(alpha: 0.25),
+                color: ColorManager.dashboardGreen.withValues(alpha: 0.25),
               ),
             ),
             child: Row(
@@ -381,12 +382,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 Container(
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
-                    color: ColorManager.primaryGreen.withValues(alpha: 0.2),
+                    color: ColorManager.dashboardGreen.withValues(alpha: 0.2),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.workspace_premium_rounded,
-                    color: Color(0xFF10B981),
+                    color: ColorManager.dashboardGreen,
                     size: 20,
                   ),
                 ),
@@ -400,7 +401,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF059669),
+                          color: ColorManager.dashboardGreen,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -464,7 +465,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     width: 20,
                     child: Checkbox(
                       value: authState.rememberMe,
-                      activeColor: const Color(0xFF10B981),
+                      activeColor: ColorManager.dashboardGreen,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(4),
                       ),
@@ -490,7 +491,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   StringManager.forgotPassword,
                   style: TextStyle(
                     fontSize: 13,
-                    color: Color(0xFF10B981),
+                    color: ColorManager.dashboardGreen,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -522,11 +523,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
         gradient: const LinearGradient(
-          colors: [Color(0xFF059669), Color(0xFF10B981)],
+          colors: [ColorManager.dashboardGreenDark, ColorManager.dashboardGreen],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.35),
+            color: ColorManager.dashboardGreen.withValues(alpha: 0.35),
             blurRadius: 15,
             offset: const Offset(0, 6),
           ),

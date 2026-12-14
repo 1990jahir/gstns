@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/network/interceptors/auth_interceptor.dart';
+import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
@@ -47,7 +48,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
 
       if (isLoggedIn && accessToken != null && accessToken.isNotEmpty) {
         AuthInterceptor.setTokens(access: accessToken, refresh: refreshToken ?? '');
-        context.go(AppRouter.dashboard);
+        context.go(AppRouter.dashboard);
       } else {
         context.go(AppRouter.onboarding);
       }
@@ -68,7 +69,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF047857), Color(0xFF059669), Color(0xFF10B981), Color(0xFF00C853)],
+            colors: [ColorManager.dashboardGreenDark, ColorManager.dashboardGreen],
           ),
         ),
         child: SafeArea(
@@ -127,7 +128,7 @@ class _SplashPageState extends State<SplashPage> with SingleTickerProviderStateM
                                   fontWeight: FontWeight.bold,
                                   foreground: Paint()
                                     ..shader = const LinearGradient(
-                                      colors: [Color(0xFFF97316), Color(0xFF10B981)],
+                                      colors: [Color(0xFFF97316), ColorManager.dashboardGreen],
                                     ).createShader(const Rect.fromLTWH(0.0, 0.0, 60.0, 60.0)),
                                 ),
                               ),

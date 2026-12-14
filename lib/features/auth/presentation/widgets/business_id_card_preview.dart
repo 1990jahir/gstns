@@ -3,7 +3,7 @@ import '../../../../core/res/color_manager.dart';
 
 /// Digital Business ID / GST Card Preview
 /// Styled with the client's official Forest Green theme palette:
-/// - LinearGradient from ColorManager.primaryGreen -> primaryGreenDark -> deepForestGreen
+/// - LinearGradient from ColorManager.dashboardGreenDark -> ColorManager.dashboardGreen
 /// - Tri-color Indian flag pill
 /// - Dynamic status indicator badge ('GST registered', '✓ GST verified', or 'Unregistered')
 /// - Real-time company name, grouped GSTIN chunks, owner name, and formatted mobile
@@ -117,9 +117,9 @@ class _BusinessIdCardPreviewState extends State<BusinessIdCardPreview>
       statusBorder = null;
     } else if (widget.isVerified) {
       statusText = '✓ GST verified';
-      statusBg = ColorManager.accentGreen.withValues(alpha: 0.28);
+      statusBg = ColorManager.dashboardGreen.withValues(alpha: 0.28);
       statusBorder = Border.all(
-        color: ColorManager.accentGreen.withValues(alpha: 0.6),
+        color: ColorManager.dashboardGreen.withValues(alpha: 0.6),
         width: 1.0,
       );
     } else {
@@ -137,15 +137,13 @@ class _BusinessIdCardPreviewState extends State<BusinessIdCardPreview>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            ColorManager.authCardBgStart,
-            ColorManager.authCardBgMid,
-            ColorManager.authCardBgEnd,
+            ColorManager.dashboardGreenDark,
+            ColorManager.dashboardGreen,
           ],
-          stops: [0.0, 0.52, 1.0],
         ),
         boxShadow: [
           BoxShadow(
-            color: ColorManager.primaryGreen.withValues(alpha: 0.38),
+            color: ColorManager.dashboardGreen.withValues(alpha: 0.38),
             blurRadius: 28,
             spreadRadius: -4,
             offset: const Offset(0, 14),
@@ -188,7 +186,7 @@ class _BusinessIdCardPreviewState extends State<BusinessIdCardPreview>
                 height: 170,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: ColorManager.accentGreen.withValues(alpha: 0.16),
+                  color: ColorManager.dashboardGreen.withValues(alpha: 0.16),
                 ),
               ),
             ),
@@ -247,7 +245,7 @@ class _BusinessIdCardPreviewState extends State<BusinessIdCardPreview>
                         children: const [
                           Expanded(child: ColoredBox(color: ColorManager.flagOrange)),
                           Expanded(child: ColoredBox(color: ColorManager.flagWhite)),
-                          Expanded(child: ColoredBox(color: ColorManager.flagGreen)),
+                          Expanded(child: ColoredBox(color: ColorManager.dashboardGreen)),
                         ],
                       ),
                     ),

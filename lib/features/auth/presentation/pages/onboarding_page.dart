@@ -22,7 +22,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
       title: 'Masters & Inventory Hub',
       subtitle: 'Manage Item Groups, Categories, Item Lists, and Transporters in one centralized master database with lightning-fast search and complete customization.',
       icon: Icons.folder_rounded,
-      accentColor: const Color(0xFF059669),
+      accentColor: ColorManager.dashboardGreen,
     ),
     OnboardingItem(
       title: 'Sales & E-Way Invoicing',
@@ -84,7 +84,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF059669).withValues(alpha: 0.15),
+                          color: ColorManager.dashboardGreen.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Image.asset('assets/png_images/logo_icon.png', width: 24, height: 24),
@@ -103,7 +103,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     onPressed: () => context.go(AppRouter.login),
                     child: Text(
                       'Skip',
-                      style: getBoldStyle(fontSize: FontManager.s14, color: ColorManager.primaryGreen),
+                      style: getBoldStyle(fontSize: FontManager.s14, color: ColorManager.dashboardGreen),
                     ),
                   ),
                 ],
@@ -190,7 +190,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
                         width: _currentPage == index ? 28 : 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: _currentPage == index ? ColorManager.primaryGreen : Colors.grey.withValues(alpha: 0.3),
+                          color: _currentPage == index ? ColorManager.dashboardGreen : Colors.grey.withValues(alpha: 0.3),
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
@@ -200,11 +200,11 @@ class _OnboardingPageState extends State<OnboardingPage> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF059669), Color(0xFF10B981)],
+                        colors: [ColorManager.dashboardGreenDark, ColorManager.dashboardGreen],
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF10B981).withValues(alpha: 0.35),
+                          color: ColorManager.dashboardGreen.withValues(alpha: 0.35),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
