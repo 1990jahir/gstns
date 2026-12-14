@@ -480,3 +480,26 @@ Both **Login** and **Registration** will feature an integrated, high-contrast se
       - Refactored `BankTransactionsPage` and `BankAccountsPage` to the 5-tier web architecture.
   - **String Centralization**: 100% user-facing strings centralized in `lib/core/res/string_manager.dart`.
   - **Static Analysis Verification**: `dart analyze lib` passed with **0 errors, 0 warnings, 0 issues found!**
+
+---
+
+### [COMMIT #074] - Dashboard-Style Animated Fintech UI Revamp (With 100% Web Data Parity)
+- **Date & Time:** December 08, 2026
+- **Feature Name:** `dashboard-style-animated-ui-revamp`
+- **What Was Done:**
+  - **Re-Audited Live Website (`https://gstsof.com/`)**: Verified 13 ecosystem modules and confirmed all existing mobile data models preserve 100% of required web fields.
+  - **Replaced Outdated ERP Toolbars with Dashboard Design Language**:
+    - `lib/core/widgets/module_page_header.dart`: Deep Forest Green (`#0F6E3E`) bleed header with back button, live subtitle, active-filter dot indicator on Search, and `AnimatedRotation` spinning Refresh icon.
+    - `lib/core/widgets/module_summary_card.dart`: Overlapping (`-14px`) hero KPI card matching `IncomeExpenseSummaryCard`, featuring `AnimatedSwitcher` values, `AnimatedContainer` ratio progress bars, and quick status chips.
+    - `lib/core/widgets/animated_list_item.dart`: 60fps clamped staggered entrance (`AnimatedListItem`) and tactile scale micro-interaction (`AnimatedPressScale`).
+    - `lib/core/widgets/animated_segmented_tabs.dart`: Sliding pill segmented tabs for dual-view modules (`ExpensesPage` and `ItemsPage`).
+    - `lib/core/widgets/expandable_fintech_card.dart`: Clean scannable fintech card that expands smoothly (`AnimatedSize` + `AnimatedRotation`) on tap to reveal full web table fields (`GSTIN`, `Taxable Value`, `Total Tax`, `Due Date`, `Payment Mode`, `HSN/SKU`) and quick actions (`View`, `Edit`, `Share`, `Delete`).
+    - `lib/core/widgets/global_filter_bottom_sheet.dart`: Upgraded with `Search By` chips, `Status` chips, native `showDatePicker` Start/End date range selectors, `Show Entries` selector, and `Reset` / `Apply Filters` buttons.
+  - **Revamped All Feature Modules**:
+    - **Sales & Customers**: `InvoicesPage`, `CreditNotesPage`, `DeliveryChallansPage`, `CustomersPage` + cards.
+    - **Purchase & Vendors**: `PurchaseBillsPage`, `VendorsPage`, `DebitNotesPage`, `IncomingInvoicesPage` + cards.
+    - **Masters & Inventory**: `ItemsPage`, `ItemCategoriesPage`, `TransportersPage` + cards.
+    - **Banking & Expenses**: `ExpensesPage`, `BankTransactionsPage`, `BankAccountsPage`, `IncomePage` + cards.
+    - **GST & Reports**: `Gstr1Page`, `Gstr3bPage`, `Gstr2bReconcilePage`, `ReconcileMatchMeter`, `ReportsPage`, `BalanceSheetPage`, `PartyLedgerPage`.
+  - **Removed Obsolete Legacy Widgets**: Deleted `web_filter_toolbar.dart`, `web_section_banner.dart`, `web_refresh_button.dart`, `expense_filter_bar.dart`, `expense_tab_banner.dart`.
+  - **Static Analysis Verification**: `dart analyze lib` passed with **0 issues found**.

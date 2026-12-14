@@ -1,22 +1,28 @@
-# Implementation Plan: Feature-Based Modular Refactoring (Inventory, E-Way Bill, E-Invoice, GSTR Filing)
+# Implementation Plan: Invoices Page Revamp & Search Filter Bottom Sheet
 
-This plan outlines the complete restructuring of the newly added features (`inventory`, `eway_bill`, `einvoice`, `gstr_filing`) to adhere strictly to our feature-based modular architecture and coding standards (`CODING_STANDARD.md`), including decoupled widgets and Riverpod state notifiers for each module.
+This plan outlines the professional revamp of the **Invoices Page** (`InvoicesPage`), moving the search bar into an AppBar search icon that opens an advanced filter bottom sheet, adding a Floating Action Button (`FAB`) for creating invoices/customers, and redesigning filter bottom sheets for both Invoices and Customers.
 
 ## User Review Required
 
 > [!IMPORTANT]
-> **Modular Refactoring**: Every feature will now have a dedicated `providers/` and `widgets/` folder with proper state management and decoupled UI components.
+> **Invoices Page Revamp & Filter Bottom Sheet**:
+> 1. **AppBar Search Icon**: Replaces the permanent search bar with a clean action bar search icon triggering a filter bottom sheet.
+> 2. **Floating Action Button (FAB)**: Prominent `+ Create Invoice` / `+ Create Customer` floating action button.
+> 3. **Redesigned Bottom Sheets**: Modern bottom sheets with clean filter pills, date ranges, and status selectors.
+> 4. **Revamped Invoices UI**: Sleeker card layout with status badges, tax breakdowns, and action menus.
 
 ## Proposed Changes
 
-### 1. Feature Modules Refactoring (`lib/features/`)
-- **[NEW] Inventory Module (`lib/features/inventory/`)**: `inventory_provider.dart`, `inventory_item_card.dart`, `inventory_items_page.dart`.
-- **[NEW] E-Way Bill Module (`lib/features/eway_bill/`)**: `eway_bill_provider.dart`, `eway_bill_card.dart`, `eway_bills_page.dart`.
-- **[NEW] E-Invoice Module (`lib/features/einvoice/`)**: `einvoice_provider.dart`, `einvoice_card.dart`, `einvoices_page.dart`.
-- **[NEW] GSTR Filing Module (`lib/features/gstr_filing/`)**: `gstr_filing_provider.dart`, `gstr_filing_card.dart`, `gstr_filing_page.dart`.
+### 1. Invoices & Customer Modules (`lib/features/invoice/` & `customer/`)
+- **[MODIFY] [invoices_page.dart](file:///D:/Flutter%20BackUp/new_code/lib/features/invoice/presentation/pages/invoices_page.dart)**: Revamp UI, remove top search bar, add search icon action triggering filter bottom sheet, and add FAB for creating invoices.
+- **[MODIFY] [customers_page.dart](file:///D:/Flutter%20BackUp/new_code/lib/features/customer/presentation/pages/customers_page.dart)**: Add redigned filter bottom sheet and ensure FAB for creating customers.
 
 ## Verification Plan
 
 ### Automated Tests
 - Run `flutter test` to ensure tests pass.
 - Run `flutter analyze` to verify zero static analysis errors or warnings.
+
+### Manual Verification
+- Test search action bar icon opening the filter bottom sheet.
+- Test FAB for creating invoices/customers.
