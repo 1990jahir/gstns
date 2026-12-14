@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/styles_manager.dart';
+import '../../../../core/widgets/app_switch_tile.dart';
 import '../../data/models/invoice_draft_models.dart';
 import 'invoice_form_widgets.dart';
 
@@ -208,14 +209,9 @@ class CreateInvoiceChargesSection extends StatelessWidget {
                     ),
                   ),
                 ),
-                Transform.scale(
-                  scale: 0.85,
-                  child: Switch(
-                    value: autoRoundOff,
-                    activeTrackColor: ColorManager.dashboardGreen,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    onChanged: onAutoRoundOffChanged,
-                  ),
+                AppCompactSwitch(
+                  value: autoRoundOff,
+                  onChanged: onAutoRoundOffChanged,
                 ),
                 const SizedBox(width: 8),
                 Text(
@@ -243,14 +239,9 @@ class CreateInvoiceChargesSection extends StatelessWidget {
                     ),
                   ),
                 ),
-                Transform.scale(
-                  scale: 0.85,
-                  child: Switch(
-                    value: reverseCharge,
-                    activeTrackColor: ColorManager.dashboardGreen,
-                    materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    onChanged: onReverseChargeChanged,
-                  ),
+                AppCompactSwitch(
+                  value: reverseCharge,
+                  onChanged: onReverseChargeChanged,
                 ),
               ],
             ),

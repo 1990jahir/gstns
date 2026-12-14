@@ -8,6 +8,7 @@ import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/animated_tab_content.dart';
 import '../../../../core/widgets/global_filter_bottom_sheet.dart';
 import '../../../../core/widgets/invoice_row_action_sheet.dart';
 import '../../../../core/widgets/module_page_header.dart';
@@ -203,67 +204,85 @@ class InvoicesPage extends ConsumerWidget {
                               ),
                       ),
                     ),
-                  if (invoices.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: WebEmptyState(
-                        onResetFilters: hasActiveFilters
-                            ? () {
-                                ref.read(invoiceSearchQueryProvider.notifier).state = '';
-                                ref.read(invoiceStatusFilterProvider.notifier).state = 'All';
-                              }
-                            : null,
-                      ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 100),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            final inv = invoices[index];
-                            final isSelected = selectedIds.contains(inv.invoiceNo);
-                            return AnimatedListItem(
-                              index: index,
-                              child: InvoiceCard(
-                                invoice: inv,
-                                isSelected: isSelected,
-                                onSelectChanged: (checked) {
-                                  final next = {
-                                    ...ref.read(invoiceSelectedIdsProvider),
-                                  };
-                                  if (checked) {
-                                    next.add(inv.invoiceNo);
-                                  } else {
-                                    next.remove(inv.invoiceNo);
-                                  }
-                                  ref.read(invoiceSelectedIdsProvider.notifier).state = next;
-                                },
-                                onActionsTap: () {
-                                  InvoiceRowActionSheet.show(
-                                    context,
-                                    docNo: inv.invoiceNo,
-                                    partyName: inv.customerName,
-                                    status: inv.status,
-                                    statusColor: inv.statusColor,
-                                    onActionSelected: (action) =>
-                                        _handleRowAction(context, ref, inv, action),
-                                  );
-                                },
-                                onEditTap: () => context.push(AppRouter.createInvoice),
-                                onDeleteTap: () {
-                                  ref
-                                      .read(invoicesProvider.notifier)
-                                      .setStatus(inv.invoiceNo, 'Deleted');
-                                  context.showSnackBar('${inv.invoiceNo} moved to Deleted');
-                                },
+                  SliverToBoxAdapter(
+                    child: AnimatedTabContent(
+                      tabIndex: ['All', 'Paid', 'Unpaid', 'Overdue', 'Cancelled', 'Deleted']
+                          .indexOf(selectedStatus)
+                          .clamp(0, 5),
+                      child: invoices.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 40),
+                              child: WebEmptyState(
+                                onResetFilters: hasActiveFilters
+                                    ? () {
+                                        ref
+                                            .read(invoiceSearchQueryProvider
+                                                .notifier)
+                                            .state = '';
+                                        ref
+                                            .read(invoiceStatusFilterProvider
+                                                .notifier)
+                                            .state = 'All';
+                                      }
+                                    : null,
                               ),
-                            );
-                          },
-                          childCount: invoices.length,
-                        ),
-                      ),
+                            )
+                          : ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(16, 2, 16, 100),
+                              itemCount: invoices.length,
+                              itemBuilder: (context, index) {
+                                final inv = invoices[index];
+                                final isSelected =
+                                    selectedIds.contains(inv.invoiceNo);
+                                return AnimatedListItem(
+                                  index: index,
+                                  child: InvoiceCard(
+                                    invoice: inv,
+                                    isSelected: isSelected,
+                                    onSelectChanged: (checked) {
+                                      final next = {
+                                        ...ref
+                                            .read(invoiceSelectedIdsProvider),
+                                      };
+                                      if (checked) {
+                                        next.add(inv.invoiceNo);
+                                      } else {
+                                        next.remove(inv.invoiceNo);
+                                      }
+                                      ref
+                                          .read(invoiceSelectedIdsProvider
+                                              .notifier)
+                                          .state = next;
+                                    },
+                                    onActionsTap: () {
+                                      InvoiceRowActionSheet.show(
+                                        context,
+                                        docNo: inv.invoiceNo,
+                                        partyName: inv.customerName,
+                                        status: inv.status,
+                                        statusColor: inv.statusColor,
+                                        onActionSelected: (action) =>
+                                            _handleRowAction(
+                                                context, ref, inv, action),
+                                      );
+                                    },
+                                    onEditTap: () =>
+                                        context.push(AppRouter.createInvoice),
+                                    onDeleteTap: () {
+                                      ref
+                                          .read(invoicesProvider.notifier)
+                                          .setStatus(inv.invoiceNo, 'Deleted');
+                                      context.showSnackBar(
+                                          '${inv.invoiceNo} moved to Deleted');
+                                    },
+                                  ),
+                                );
+                              },
+                            ),
                     ),
+                  ),
                 ],
               ),
             ),

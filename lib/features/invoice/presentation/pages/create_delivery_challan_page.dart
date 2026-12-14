@@ -6,6 +6,7 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_switch_tile.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import '../../../../core/widgets/global_select_field.dart';
 
@@ -324,9 +325,8 @@ class _CreateDeliveryChallanPageState extends State<CreateDeliveryChallanPage> {
                         ),
                       ],
                     ),
-                    Switch(
+                    AppCompactSwitch(
                       value: _eWayBillRequired,
-                      activeTrackColor: ColorManager.primaryGreen,
                       onChanged: (val) =>
                           setState(() => _eWayBillRequired = val),
                     ),

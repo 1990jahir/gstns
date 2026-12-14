@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/styles_manager.dart';
+import '../../../../core/widgets/app_switch_tile.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import '../../../banking/presentation/providers/banking_provider.dart';
 import 'invoice_form_widgets.dart';
@@ -181,9 +182,8 @@ class CreateInvoicePaymentSection extends StatelessWidget {
                 color: isDark ? ColorManager.darkTextSecondary : const Color(0xFF475569),
               ),
             ),
-            Switch(
+            AppCompactSwitch(
               value: includeSignatory,
-              activeTrackColor: ColorManager.dashboardGreen,
               onChanged: onSignatoryChanged,
             ),
           ],
