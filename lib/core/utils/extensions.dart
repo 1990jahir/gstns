@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../res/color_manager.dart';
 
 extension ContextExtension on BuildContext {
   ThemeData get theme => Theme.of(this);
@@ -12,7 +13,7 @@ extension ContextExtension on BuildContext {
     ScaffoldMessenger.of(this).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: isError ? Colors.red : Colors.green,
+        backgroundColor: isError ? Colors.red : ColorManager.dashboardGreen,
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
       ),

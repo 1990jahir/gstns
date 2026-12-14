@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../res/color_manager.dart';
 
 /// Unified Custom Button with gradient, shadow, rounded corners, and loading state.
 class CustomButton extends StatelessWidget {
@@ -23,11 +24,11 @@ class CustomButton extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         gradient: const LinearGradient(
-          colors: [Color(0xFF059669), Color(0xFF10B981)],
+          colors: [ColorManager.dashboardGreenDark, ColorManager.dashboardGreen],
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF10B981).withValues(alpha: 0.35),
+            color: ColorManager.dashboardGreen.withValues(alpha: 0.35),
             blurRadius: 15,
             offset: const Offset(0, 6),
           ),

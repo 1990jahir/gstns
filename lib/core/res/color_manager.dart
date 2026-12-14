@@ -1,15 +1,11 @@
 import 'package:flutter/material.dart';
 
 class ColorManager {
-  // Primary Forest Green Color from client choice screenshot
-  static const Color primaryGreen = Color(0xFF0F6E3E);
-  static const Color primaryGreenDark = Color(0xFF0C5A32);
-  static const Color forestGreen = Color(0xFF0F6E3E);
-  static const Color darkForestGreen = Color(0xFF0C5A32);
-  static const Color deepForestGreen = Color(0xFF094726);
-  static const Color accentGreen = Color(0xFF10B981);
-  static const Color mintAvatarBg = Color(0xFFD1FAE5);
-  static const Color mintAvatarText = Color(0xFF065F46);
+  // Primary Brand Green (#18B857)
+  static const Color dashboardGreen = Color(0xFF18B857);
+  static const Color dashboardGreenDark = Color(0xFF129E46);
+  static const Color primaryGreen = dashboardGreen;
+  static const Color primaryGreenDark = dashboardGreenDark;
 
   // Light Theme Colors
   static const Color lightBackground = Color(0xFFFFFFFF);
@@ -34,15 +30,9 @@ class ColorManager {
   // Specific UI component colors
   static const Color otpInputFillLight = Color(0xFFF1F5F9);
 
-  // Modern Auth Revamp Tokens (Aligned with client's primary Forest Green theme)
-  static const Color authBrand = Color(0xFF0F6E3E);        // Primary Forest Green
-  static const Color authBrandLight = Color(0xFF10B981);   // Vibrant Accent Green
-  static const Color authBrandDark = Color(0xFF0C5A32);    // Dark Forest Green
-  static const Color authDeepGreen = Color(0xFF094726);    // Deep Forest Green
+  // Modern Auth Revamp Tokens
   static const Color authSun = Color(0xFFFF7A1A);          // Orange (Verify chip & accent)
   static const Color authError = Color(0xFFDC3F3F);        // Error Red
-  static const Color authTint = Color(0x1F0F6E3E);         // 12% Forest Green overlay
-  static const Color authTintDark = Color(0x2810B981);     // 16% Accent Green overlay
   static const Color authBgLight = Color(0xFFF2F5F3);      // Light Background
   static const Color authSurfaceLight = Color(0xFFFFFFFF); // Light Surface
   static const Color authFieldLight = Color(0xFFFFFFFF);   // Light Field
@@ -55,18 +45,12 @@ class ColorManager {
   static const Color authLineDark = Color(0xFF223A2F);     // Dark Border Line
   static const Color authTextDark = Color(0xFFEAF4EF);     // Dark Primary Text
   static const Color authMutedDark = Color(0xFF8AA597);    // Dark Muted Text
-  static const Color authBtnLight = Color(0xFF0F6E3E);     // Theme Forest Green Button
   static const Color authBtnTextLight = Color(0xFFFFFFFF); // Button Text Light
-  static const Color authBtnDark = Color(0xFF10B981);      // Accent Green Button Dark
   static const Color authBtnTextDark = Color(0xFFFFFFFF);  // Button Text Dark
 
-  // Digital Business ID Card Tokens (Theme Forest Green Palette)
-  static const Color authCardBgStart = Color(0xFF0F6E3E);  // Forest Green
-  static const Color authCardBgMid = Color(0xFF0C5A32);    // Dark Forest Green
-  static const Color authCardBgEnd = Color(0xFF094726);    // Deep Forest Green
+  // Digital Business ID Card Flag Tokens
   static const Color flagOrange = Color(0xFFFF7A1A);
   static const Color flagWhite = Color(0xFFFFFFFF);
-  static const Color flagGreen = Color(0xFF10B981);
 
   // Common Colors
   static const Color white = Color(0xFFFFFFFF);
