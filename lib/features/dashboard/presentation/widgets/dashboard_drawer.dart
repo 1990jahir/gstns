@@ -6,8 +6,7 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/utils/extensions.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/logout_helper.dart';
 
 class _DrawerSubItem {
   final String label;
@@ -473,16 +472,11 @@ class _DashboardDrawerState extends ConsumerState<DashboardDrawer> {
                       tooltip: 'Settings',
                     ),
                     IconButton(
-                      onPressed: () async {
-                        Navigator.of(context).pop();
-                        await ref.read(authNotifierProvider.notifier).logout();
-                        if (context.mounted) {
-                          context.go(AppRouter.login);
-                          context.showSnackBar(
-                            StringManager.loggedOutSuccessfully,
-                          );
-                        }
-                      },
+                      onPressed: () => performAppLogout(
+                        context,
+                        ref,
+                        closeOverlayFirst: true,
+                      ),
                       icon: const Icon(
                         Icons.logout_rounded,
                         size: 20,

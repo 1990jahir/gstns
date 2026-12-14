@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/styles_manager.dart';
-import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
-import '../../../../core/res/string_manager.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/logout_helper.dart';
 
 /// Profile Details Modal matching the user's reference screenshots.
 class ProfileModal extends ConsumerWidget {
@@ -121,14 +118,11 @@ class ProfileModal extends ConsumerWidget {
                     ),
                     const SizedBox(height: 12),
                     ElevatedButton.icon(
-                      onPressed: () async {
-                        Navigator.pop(context);
-                        await ref.read(authNotifierProvider.notifier).logout();
-                        if (context.mounted) {
-                          context.go(AppRouter.login);
-                          context.showSnackBar(StringManager.loggedOutSuccessfully);
-                        }
-                      },
+                      onPressed: () => performAppLogout(
+                        context,
+                        ref,
+                        closeOverlayFirst: true,
+                      ),
                       icon: const Icon(Icons.logout_rounded, color: Colors.white),
                       label: Text('Logout', style: getBoldStyle(fontSize: FontManager.s14, color: Colors.white)),
                       style: ElevatedButton.styleFrom(

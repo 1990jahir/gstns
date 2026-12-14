@@ -7,7 +7,7 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/logout_helper.dart';
 
 /// Redesigned Menu Bottom Sheet inspired by modern fintech app menus (Drivvo-style profile header & grouped card sections).
 class MenuBottomSheet extends ConsumerWidget {
@@ -169,14 +169,7 @@ class MenuBottomSheet extends ConsumerWidget {
                     _buildExpandableGroup(context, icon: Icons.bar_chart_rounded, title: StringManager.reports, color: Colors.pink, isDark: isDark, subItems: ['GSTR-1', 'GSTR-3B', 'Profit & Loss', 'Balance Sheet']),
                     const SizedBox(height: 24),
 
-                    _buildMenuCard(context, icon: Icons.logout_rounded, title: StringManager.logoutText, color: Colors.red, isDark: isDark, onTap: () async {
-                      Navigator.pop(context);
-                      await ref.read(authNotifierProvider.notifier).logout();
-                      if (context.mounted) {
-                        context.go(AppRouter.login);
-                        context.showSnackBar(StringManager.loggedOutSuccessfully);
-                      }
-                    }),
+                    _buildMenuCard(context, icon: Icons.logout_rounded, title: StringManager.logoutText, color: Colors.red, isDark: isDark, onTap: () => performAppLogout(context, ref, closeOverlayFirst: true)),
                     const SizedBox(height: 20),
                   ],
                 ),
