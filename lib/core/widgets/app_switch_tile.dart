@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../res/color_manager.dart';
 import '../res/font_manager.dart';
 
-/// Compact reusable toggle switch matching the GSTSOF design system.
-/// Replaces oversized default Material switches across Settings & Master forms.
+/// Smooth animated toggle switch matching the GSTSOF fintech design system.
+/// Uses an eased track fill and gliding thumb pill instead of rigid native toggles.
 class AppCompactSwitch extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
@@ -17,25 +17,61 @@ class AppCompactSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Transform.scale(
-      scale: 0.82,
-      alignment: Alignment.centerRight,
-      child: Switch(
-        value: value,
-        onChanged: onChanged,
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        activeThumbColor: Colors.white,
-        activeTrackColor: ColorManager.dashboardGreen,
-        inactiveThumbColor: Colors.white,
-        inactiveTrackColor:
-            isDark ? ColorManager.darkBorder : const Color(0xFFCBD5E1),
-        trackOutlineColor: WidgetStateProperty.all(Colors.transparent),
+
+    return GestureDetector(
+      onTap: () => onChanged(!value),
+      behavior: HitTestBehavior.opaque,
+      child: Semantics(
+        toggled: value,
+        button: true,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          width: 46,
+          height: 26,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            color: value
+                ? ColorManager.dashboardGreen
+                : (isDark ? ColorManager.darkBorder : const Color(0xFFCBD5E1)),
+            boxShadow: value
+                ? [
+                    BoxShadow(
+                      color: ColorManager.dashboardGreen.withValues(alpha: 0.28),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: AnimatedAlign(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutBack,
+            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.16),
+                    blurRadius: 4,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-/// Consistent row switch tile with optional subtitle and compact aligned switch.
+/// Consistent row switch tile with optional subtitle and smooth sliding switch.
 class AppSwitchTile extends StatelessWidget {
   final String title;
   final String? subtitle;
