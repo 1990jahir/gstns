@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/animated_tab_content.dart';
 import '../../../../core/widgets/global_filter_bottom_sheet.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/module_summary_card.dart';
@@ -261,83 +262,103 @@ class EwayBillListWorkspace extends StatelessWidget {
                         ),
                       ),
                     ),
-                  if (items.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          WebEmptyState(
-                            message: 'No record found.',
-                            onResetFilters: hasActiveFilters ? notifier.resetFilters : null,
-                          ),
-                          if (state.byOther) ...[
-                            const SizedBox(height: 8),
-                            OutlinedButton.icon(
-                              onPressed: () async {
-                                await notifier.refresh(simulateIncomingOthers: true);
-                                if (!context.mounted) return;
-                                context.showSnackBar(
-                                    'Fetched supplier E-Way Bills from NIC Portal');
-                              },
-                              icon: const Icon(Icons.sync_rounded, size: 17),
-                              label: const Text('Fetch From NIC EWB Portal'),
-                              style: OutlinedButton.styleFrom(
-                                foregroundColor: ColorManager.dashboardGreenDark,
-                                side: const BorderSide(color: ColorManager.dashboardGreen),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
+                  SliverToBoxAdapter(
+                    child: AnimatedTabContent(
+                      tabIndex: ['All', 'Active', 'Cancelled', 'Discarded']
+                          .indexOf(state.selectedStatus)
+                          .clamp(0, 3),
+                      child: items.isEmpty
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 40),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  WebEmptyState(
+                                    message: 'No record found.',
+                                    onResetFilters: hasActiveFilters
+                                        ? notifier.resetFilters
+                                        : null,
+                                  ),
+                                  if (state.byOther) ...[
+                                    const SizedBox(height: 8),
+                                    OutlinedButton.icon(
+                                      onPressed: () async {
+                                        await notifier.refresh(
+                                            simulateIncomingOthers: true);
+                                        if (!context.mounted) return;
+                                        context.showSnackBar(
+                                            'Fetched supplier E-Way Bills from NIC Portal');
+                                      },
+                                      icon: const Icon(Icons.sync_rounded,
+                                          size: 17),
+                                      label: const Text(
+                                          'Fetch From NIC EWB Portal'),
+                                      style: OutlinedButton.styleFrom(
+                                        foregroundColor:
+                                            ColorManager.dashboardGreenDark,
+                                        side: const BorderSide(
+                                            color: ColorManager.dashboardGreen),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
                               ),
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ListView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 16),
+                                  itemCount: items.length,
+                                  itemBuilder: (context, index) {
+                                    final ewb = items[index];
+                                    final isSelected = state.selectedEwbNos
+                                        .contains(ewb.ewbNo);
+                                    return AnimatedListItem(
+                                      index: index,
+                                      child: EwayBillCard(
+                                        ewb: ewb,
+                                        isSelected: isSelected,
+                                        onSelectChanged: (_) =>
+                                            notifier.toggleSelect(ewb.ewbNo),
+                                        onActionsTap: () =>
+                                            EwayBillActionSheet.show(
+                                          context,
+                                          ewb: ewb,
+                                          onSelected: (action) =>
+                                              _handleAction(
+                                                  context, ewb, action),
+                                        ),
+                                        onShareTap: () => context.showSnackBar(
+                                          'Sharing EWB #${ewb.ewbNo} (${ewb.invoiceNo})',
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(16, 4, 16, 32),
+                                  child: Text(
+                                    'Showing 1 to ${items.length} of ${items.length} records',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Color(0xFF64748B),
+                                      fontFamily: 'Inter',
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                          ],
-                        ],
-                      ),
-                    )
-                  else ...[
-                    SliverPadding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) {
-                            final ewb = items[index];
-                            final isSelected = state.selectedEwbNos.contains(ewb.ewbNo);
-                            return AnimatedListItem(
-                              index: index,
-                              child: EwayBillCard(
-                                ewb: ewb,
-                                isSelected: isSelected,
-                                onSelectChanged: (_) => notifier.toggleSelect(ewb.ewbNo),
-                                onActionsTap: () => EwayBillActionSheet.show(
-                                  context,
-                                  ewb: ewb,
-                                  onSelected: (action) =>
-                                      _handleAction(context, ewb, action),
-                                ),
-                                onShareTap: () => context.showSnackBar(
-                                  'Sharing EWB #${ewb.ewbNo} (${ewb.invoiceNo})',
-                                ),
-                              ),
-                            );
-                          },
-                          childCount: items.length,
-                        ),
-                      ),
                     ),
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
-                        child: Text(
-                          'Showing 1 to ${items.length} of ${items.length} records',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF64748B),
-                            fontFamily: 'Inter',
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ],
               ),
             ),
