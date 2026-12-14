@@ -3,6 +3,7 @@ import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
+import '../../../../core/widgets/animated_segmented_tabs.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import 'company_dropdown_field.dart';
 
@@ -360,24 +361,18 @@ class _CompanySettingsFormState extends State<CompanySettingsForm> {
                       fontSize: FontManager.s11, color: ColorManager.grey),
                 ),
                 const SizedBox(height: 10),
-                Row(
-                  children: [
-                    ChoiceChip(
-                      label: const Text('No'),
-                      selected: !_rubberBoardReport,
-                      onSelected: (_) =>
-                          setState(() => _rubberBoardReport = false),
-                      selectedColor: Colors.red.withValues(alpha: 0.18),
-                    ),
-                    const SizedBox(width: 10),
-                    ChoiceChip(
-                      label: const Text('Yes'),
-                      selected: _rubberBoardReport,
-                      onSelected: (_) =>
-                          setState(() => _rubberBoardReport = true),
-                      selectedColor:
-                          ColorManager.dashboardGreen.withValues(alpha: 0.22),
-                    ),
+                AnimatedSegmentedTabs(
+                  height: 42,
+                  borderRadius: 12,
+                  selectedIndex: _rubberBoardReport ? 1 : 0,
+                  activeFillColor: _rubberBoardReport
+                      ? ColorManager.dashboardGreen
+                      : Colors.redAccent,
+                  onChanged: (idx) =>
+                      setState(() => _rubberBoardReport = idx == 1),
+                  tabs: const [
+                    SegmentedTabItem(label: 'No', icon: Icons.close_rounded),
+                    SegmentedTabItem(label: 'Yes', icon: Icons.check_rounded),
                   ],
                 ),
               ],

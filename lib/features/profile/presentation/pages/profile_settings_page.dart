@@ -7,6 +7,7 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/animated_tab_content.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_loader.dart';
 import '../providers/profile_settings_provider.dart';
@@ -222,8 +223,11 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(24.0),
-                      child: _buildActiveCategoryBody(
-                          settingsState.selectedCategoryIndex, isDark),
+                      child: AnimatedTabContent(
+                        tabIndex: settingsState.selectedCategoryIndex,
+                        child: _buildActiveCategoryBody(
+                            settingsState.selectedCategoryIndex, isDark),
+                      ),
                     ),
                   ),
                 ],
@@ -261,8 +265,11 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
                   Expanded(
                     child: SingleChildScrollView(
                       padding: const EdgeInsets.all(16.0),
-                      child: _buildActiveCategoryBody(
-                          settingsState.selectedCategoryIndex, isDark),
+                      child: AnimatedTabContent(
+                        tabIndex: settingsState.selectedCategoryIndex,
+                        child: _buildActiveCategoryBody(
+                            settingsState.selectedCategoryIndex, isDark),
+                      ),
                     ),
                   ),
                 ],
