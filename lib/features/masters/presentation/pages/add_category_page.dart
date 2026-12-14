@@ -5,7 +5,10 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_switch_tile.dart';
 import '../../../../core/widgets/global_input_field.dart';
+import '../../../../core/widgets/global_select_field.dart';
 
 /// Modern Add Item Category / Group Page matching website fields.
 class AddCategoryPage extends StatefulWidget {
@@ -59,6 +62,10 @@ class _AddCategoryPageState extends State<AddCategoryPage> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.addCategory,
           style: getBoldStyle(
@@ -124,43 +131,14 @@ class _AddCategoryPageState extends State<AddCategoryPage> {
               ),
               const SizedBox(height: 16),
 
-              // Parent Category Dropdown
-              Text(
-                StringManager.parentCategory,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _parentCategory,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _parentCategories.map((c) {
-                      return DropdownMenuItem(value: c, child: Text(c));
-                    }).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _parentCategory = val);
-                    },
-                  ),
-                ),
+              // Parent Category Selector
+              GlobalSelectField(
+                label: StringManager.parentCategory,
+                hintText: 'Select Parent Category',
+                value: _parentCategory,
+                items: _parentCategories,
+                prefixIcon: Icons.account_tree_outlined,
+                onChanged: (val) => setState(() => _parentCategory = val),
               ),
               const SizedBox(height: 16),
 
@@ -174,42 +152,14 @@ class _AddCategoryPageState extends State<AddCategoryPage> {
               const SizedBox(height: 16),
 
               // Default Tax Slab
-              Text(
-                'Default GST Tax Slab',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _defaultTaxSlab,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _taxSlabs.map((t) {
-                      return DropdownMenuItem(value: t, child: Text('$t GST'));
-                    }).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _defaultTaxSlab = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: 'Default GST Tax Slab',
+                hintText: 'Select GST Tax Slab',
+                value: _defaultTaxSlab,
+                items: _taxSlabs,
+                itemLabelBuilder: (t) => '$t GST',
+                prefixIcon: Icons.percent_rounded,
+                onChanged: (val) => setState(() => _defaultTaxSlab = val),
               ),
               const SizedBox(height: 16),
 
@@ -222,9 +172,9 @@ class _AddCategoryPageState extends State<AddCategoryPage> {
               ),
               const SizedBox(height: 16),
 
-              // Active Status Switch
+              // Active Status Switch (shared compact design-system toggle)
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
                   color: isDark ? const Color(0xFF1E293B) : Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -232,35 +182,13 @@ class _AddCategoryPageState extends State<AddCategoryPage> {
                     color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
                   ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Category Status',
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: isDark ? Colors.white : const Color(0xFF0F172A),
-                          ),
-                        ),
-                        Text(
-                          _isActive ? 'Active for billing and products' : 'Disabled (Hidden in lists)',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
-                    Switch(
-                      value: _isActive,
-                      activeTrackColor: ColorManager.primaryGreen,
-                      onChanged: (val) => setState(() => _isActive = val),
-                    ),
-                  ],
+                child: AppSwitchTile(
+                  title: 'Category Status',
+                  subtitle: _isActive
+                      ? 'Active for billing and products'
+                      : 'Disabled (Hidden in lists)',
+                  value: _isActive,
+                  onChanged: (val) => setState(() => _isActive = val),
                 ),
               ),
             ],

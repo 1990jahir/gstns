@@ -5,7 +5,9 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
+import '../../../../core/widgets/global_select_field.dart';
 
 /// Modern Add Item / Product / Service Form Page.
 class AddItemPage extends StatefulWidget {
@@ -59,6 +61,10 @@ class _AddItemPageState extends State<AddItemPage> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.addItem,
           style: getBoldStyle(
@@ -202,6 +208,7 @@ class _AddItemPageState extends State<AddItemPage> {
                 isDark: isDark,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: GlobalInputField(
@@ -213,7 +220,7 @@ class _AddItemPageState extends State<AddItemPage> {
                           validator: (v) => v == null || v.trim().isEmpty ? 'Price required' : null,
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: GlobalInputField(
                           label: 'Purchase Price (₹)',
@@ -227,24 +234,25 @@ class _AddItemPageState extends State<AddItemPage> {
                   ),
                   const SizedBox(height: 14),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: _buildDropdown(
+                        child: GlobalSelectField(
                           label: 'Unit of Measure',
+                          hintText: 'Select Unit',
                           value: _unit,
                           items: _units,
-                          onChanged: (val) => setState(() => _unit = val!),
-                          isDark: isDark,
+                          onChanged: (val) => setState(() => _unit = val),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 10),
                       Expanded(
-                        child: _buildDropdown(
+                        child: GlobalSelectField(
                           label: 'GST Tax Slab',
+                          hintText: 'Select Tax Slab',
                           value: _taxSlab,
                           items: _taxSlabs,
-                          onChanged: (val) => setState(() => _taxSlab = val!),
-                          isDark: isDark,
+                          onChanged: (val) => setState(() => _taxSlab = val),
                         ),
                       ),
                     ],
@@ -253,34 +261,26 @@ class _AddItemPageState extends State<AddItemPage> {
               ),
               const SizedBox(height: 16),
 
-              // Stock Management (Only for Goods)
+              // Stock Management (Only for Goods) — stacked cleanly so threshold label never clips
               if (_itemType == 'Goods')
                 _buildCard(
                   title: 'Inventory & Stock Alert',
                   isDark: isDark,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: GlobalInputField(
-                            label: 'Opening Stock',
-                            hintText: '0',
-                            prefixIcon: Icons.all_inbox_rounded,
-                            keyboardType: TextInputType.number,
-                            controller: _openingStockController,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: GlobalInputField(
-                            label: 'Low Stock Alert Threshold',
-                            hintText: '10',
-                            prefixIcon: Icons.warning_amber_rounded,
-                            keyboardType: TextInputType.number,
-                            controller: _minStockAlertController,
-                          ),
-                        ),
-                      ],
+                    GlobalInputField(
+                      label: 'Opening Stock',
+                      hintText: '0',
+                      prefixIcon: Icons.all_inbox_rounded,
+                      keyboardType: TextInputType.number,
+                      controller: _openingStockController,
+                    ),
+                    const SizedBox(height: 12),
+                    GlobalInputField(
+                      label: 'Low Stock Alert Threshold',
+                      hintText: '10',
+                      prefixIcon: Icons.warning_amber_rounded,
+                      keyboardType: TextInputType.number,
+                      controller: _minStockAlertController,
                     ),
                   ],
                 ),
@@ -321,48 +321,6 @@ class _AddItemPageState extends State<AddItemPage> {
           ...children,
         ],
       ),
-    );
-  }
-
-  Widget _buildDropdown({
-    required String label,
-    required String value,
-    required List<String> items,
-    required ValueChanged<String?> onChanged,
-    required bool isDark,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white70 : const Color(0xFF374151),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF9FAFB),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB)),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: value,
-              isExpanded: true,
-              dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-              icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
-              items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(fontSize: 14)))).toList(),
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

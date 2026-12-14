@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../../core/res/color_manager.dart';
+import '../../../../core/widgets/expandable_fintech_card.dart';
 import '../providers/masters_provider.dart';
 
-/// Presentation card widget for transporter directory item.
+/// Dashboard-aligned Transporter card preserving 100% of web fields:
+/// SL. No, Action, Transporter Name, Transporter ID, Contact Person, Phone, Active Vehicles, Status
 class TransporterCard extends StatelessWidget {
   final TransporterModel transporter;
 
@@ -10,84 +12,32 @@ class TransporterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF1E293B) : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
+    return ExpandableFintechCard(
+      slNo: transporter.slNo,
+      primaryCode: transporter.transporterId,
+      statusText: transporter.status,
+      statusColor: ColorManager.dashboardGreen,
+      title: transporter.name,
+      subtitle: '${transporter.contactPerson} • ${transporter.phone}',
+      amountLabel: 'Fleet Size',
+      amountValue: transporter.activeVehicles,
+      expandedFields: [
+        CardMetaField(
+          label: 'TRANSIN / ID',
+          value: transporter.transporterId,
+          isBold: true,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: ColorManager.primaryGreen.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Icon(Icons.local_shipping_rounded, color: ColorManager.primaryGreen, size: 22),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      transporter.name,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
-                      ),
-                    ),
-                    Text(
-                      'TRANSIN / ID: ${transporter.transporterId}',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const Divider(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Contact: ${transporter.contactPerson} (${transporter.phone})',
-                style: TextStyle(fontSize: 12, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
-              ),
-              Text(
-                transporter.activeVehicles,
-                style: const TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: ColorManager.primaryGreen,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        CardMetaField(
+          label: 'Contact Person',
+          value: transporter.contactPerson,
+        ),
+        CardMetaField(label: 'Phone', value: transporter.phone),
+        CardMetaField(
+          label: 'Active Vehicles',
+          value: transporter.activeVehicles,
+          isBold: true,
+        ),
+      ],
     );
   }
 }
-
