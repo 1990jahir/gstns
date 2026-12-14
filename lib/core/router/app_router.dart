@@ -14,10 +14,15 @@ import '../../features/banking/presentation/pages/income_page.dart';
 import '../../features/banking/presentation/pages/record_payment_page.dart';
 import '../../features/customer/presentation/pages/add_customer_page.dart';
 import '../../features/customer/presentation/pages/customers_page.dart';
+import '../../features/customer/presentation/pages/partners_employees_page.dart';
 import '../../features/dashboard/presentation/pages/main_dashboard_layout.dart';
+import '../../features/eway_bills/presentation/pages/manage_eway_bills_by_other_page.dart';
+import '../../features/eway_bills/presentation/pages/manage_eway_bills_page.dart';
 import '../../features/gst/presentation/pages/gstr1_page.dart';
+import '../../features/gst/presentation/pages/gstr2a_page.dart';
 import '../../features/gst/presentation/pages/gstr2b_reconcile_page.dart';
 import '../../features/gst/presentation/pages/gstr3b_page.dart';
+import '../../features/gst/presentation/pages/ims_page.dart';
 import '../../features/invoice/presentation/pages/create_credit_note_page.dart';
 import '../../features/invoice/presentation/pages/create_delivery_challan_page.dart';
 import '../../features/invoice/presentation/pages/create_invoice_page.dart';
@@ -32,9 +37,11 @@ import '../../features/masters/presentation/pages/items_page.dart';
 import '../../features/masters/presentation/pages/transporters_page.dart';
 import '../../features/profile/presentation/pages/company_settings_page.dart';
 import '../../features/profile/presentation/pages/invoice_settings_page.dart';
+import '../../features/profile/presentation/pages/orders_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
 import '../../features/profile/presentation/pages/profile_settings_page.dart';
 import '../../features/profile/presentation/pages/subscription_page.dart';
+import '../../features/purchase/data/models/purchase_models.dart';
 import '../../features/purchase/presentation/pages/add_vendor_page.dart';
 import '../../features/purchase/presentation/pages/create_debit_note_page.dart';
 import '../../features/purchase/presentation/pages/create_purchase_bill_page.dart';
@@ -45,6 +52,7 @@ import '../../features/purchase/presentation/pages/vendors_page.dart';
 import '../../features/reports/presentation/pages/balance_sheet_page.dart';
 import '../../features/reports/presentation/pages/party_ledger_page.dart';
 import '../../features/reports/presentation/pages/reports_page.dart';
+import '../../features/reports/presentation/pages/tds_report_page.dart';
 
 /// GoRouter configuration for declarative routing and navigation across the entire app.
 class AppRouter {
@@ -60,7 +68,7 @@ class AppRouter {
   static const String invoiceSettings = '/invoice_settings';
   static const String subscription = '/subscription';
 
-  // Sales & Customers
+  // Delivery Challans & E-Way Bills
   static const String customers = '/customers';
   static const String addCustomer = '/add_customer';
   static const String invoices = '/invoices';
@@ -69,6 +77,8 @@ class AppRouter {
   static const String createCreditNote = '/create_credit_note';
   static const String deliveryChallans = '/delivery_challans';
   static const String createDeliveryChallan = '/create_delivery_challan';
+  static const String ewayBills = '/eway_bills';
+  static const String ewayBillsByOther = '/eway_bills_by_other';
 
   // Purchases & Vendors
   static const String vendors = '/vendors';
@@ -99,11 +109,17 @@ class AppRouter {
 
   // GST & Reports
   static const String gstr1 = '/gstr1';
+  static const String gstr2a = '/gstr2a';
   static const String gstr3b = '/gstr3b';
   static const String gstr2bReconcile = '/gstr2b_reconcile';
+  static const String ims = '/ims';
   static const String profitLoss = '/profit_loss';
   static const String balanceSheet = '/balance_sheet';
   static const String partyLedger = '/party_ledger';
+  static const String tdsReport = '/tds_report';
+  static const String partners = '/partners';
+  static const String employees = '/employees';
+  static const String orders = '/orders';
 
   static final GoRouter router = GoRouter(
     initialLocation: splash,
@@ -242,7 +258,11 @@ class AppRouter {
       GoRoute(
         path: createDebitNote,
         name: 'create_debit_note',
-        builder: (context, state) => const CreateDebitNotePage(),
+        builder: (context, state) => CreateDebitNotePage(
+          existingNote: state.extra is DebitNoteModel
+              ? state.extra as DebitNoteModel
+              : null,
+        ),
       ),
 
       // Masters
@@ -326,6 +346,11 @@ class AppRouter {
         builder: (context, state) => const Gstr1Page(),
       ),
       GoRoute(
+        path: gstr2a,
+        name: 'gstr2a',
+        builder: (context, state) => const Gstr2aPage(),
+      ),
+      GoRoute(
         path: gstr3b,
         name: 'gstr3b',
         builder: (context, state) => const Gstr3bPage(),
@@ -336,6 +361,21 @@ class AppRouter {
         builder: (context, state) => const Gstr2bReconcilePage(),
       ),
       GoRoute(
+        path: ims,
+        name: 'ims',
+        builder: (context, state) => const ImsPage(),
+      ),
+      GoRoute(
+        path: ewayBills,
+        name: 'eway_bills',
+        builder: (context, state) => const ManageEwayBillsPage(),
+      ),
+      GoRoute(
+        path: ewayBillsByOther,
+        name: 'eway_bills_by_other',
+        builder: (context, state) => const ManageEwayBillsByOtherPage(),
+      ),
+      GoRoute(
         path: profitLoss,
         name: 'profit_loss',
         builder: (context, state) => const ReportsPage(),
@@ -344,6 +384,27 @@ class AppRouter {
         path: balanceSheet,
         name: 'balance_sheet',
         builder: (context, state) => const BalanceSheetPage(),
+      ),
+      GoRoute(
+        path: tdsReport,
+        name: 'tds_report',
+        builder: (context, state) => const TdsReportPage(),
+      ),
+      GoRoute(
+        path: partners,
+        name: 'partners',
+        builder: (context, state) => const PartnersEmployeesPage(),
+      ),
+      GoRoute(
+        path: employees,
+        name: 'employees',
+        builder: (context, state) =>
+            const PartnersEmployeesPage(showEmployees: true),
+      ),
+      GoRoute(
+        path: orders,
+        name: 'orders',
+        builder: (context, state) => const OrdersPage(),
       ),
       GoRoute(
         path: partyLedger,

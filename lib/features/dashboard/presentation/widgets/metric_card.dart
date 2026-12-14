@@ -84,11 +84,11 @@ class MetricCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.trending_up, color: Colors.green, size: 16),
+                  const Icon(Icons.trending_up, color: ColorManager.dashboardGreen, size: 16),
                   const SizedBox(width: 4),
                   Text(
                     '$percentage vs last month',
-                    style: getRegularStyle(fontSize: FontManager.s12, color: Colors.green),
+                    style: getRegularStyle(fontSize: FontManager.s12, color: ColorManager.dashboardGreen),
                   ),
                 ],
               ),

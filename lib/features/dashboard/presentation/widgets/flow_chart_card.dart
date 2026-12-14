@@ -171,7 +171,7 @@ class _FlowChartCardState extends ConsumerState<FlowChartCard> {
             scrollDirection: Axis.horizontal,
             child: Row(
               children: [
-                _buildLegendChip('Sale', const Color(0xFF16A34A)),
+                _buildLegendChip('Sale', ColorManager.dashboardGreen),
                 const SizedBox(width: 8),
                 _buildLegendChip('Purchase', const Color(0xFFEA580C)),
                 const SizedBox(width: 8),
@@ -250,10 +250,14 @@ class _FlowChartCardState extends ConsumerState<FlowChartCard> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: isDark ? const Color(0xFF132A1C) : const Color(0xFFF0FDF4),
+              color: isDark
+                  ? ColorManager.dashboardGreenDark.withValues(alpha: 0.18)
+                  : ColorManager.dashboardGreen.withValues(alpha: 0.07),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: isDark ? const Color(0xFF166534) : const Color(0xFFDCFCE7),
+                color: isDark
+                    ? ColorManager.dashboardGreen.withValues(alpha: 0.35)
+                    : ColorManager.dashboardGreen.withValues(alpha: 0.22),
               ),
             ),
             child: Column(
@@ -275,13 +279,13 @@ class _FlowChartCardState extends ConsumerState<FlowChartCard> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF16A34A).withValues(alpha: 0.15),
+                        color: ColorManager.dashboardGreen.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.trending_up, size: 12, color: Color(0xFF16A34A)),
+                          const Icon(Icons.trending_up, size: 12, color: ColorManager.dashboardGreen),
                           const SizedBox(width: 4),
                           AnimatedSwitcher(
                             duration: const Duration(milliseconds: 300),
@@ -290,7 +294,7 @@ class _FlowChartCardState extends ConsumerState<FlowChartCard> {
                               key: ValueKey(detail.profitBadge),
                               style: getBoldStyle(
                                 fontSize: FontManager.s11,
-                                color: const Color(0xFF16A34A),
+                                color: ColorManager.dashboardGreen,
                               ),
                             ),
                           ),
@@ -308,7 +312,7 @@ class _FlowChartCardState extends ConsumerState<FlowChartCard> {
                         children: [
                           Row(
                             children: [
-                              Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFF16A34A), shape: BoxShape.circle)),
+                              Container(width: 6, height: 6, decoration: const BoxDecoration(color: ColorManager.dashboardGreen, shape: BoxShape.circle)),
                               const SizedBox(width: 4),
                               Text('Sale', style: getRegularStyle(fontSize: 11, color: const Color(0xFF64748B))),
                             ],
@@ -387,7 +391,7 @@ class _FlowChartCardState extends ConsumerState<FlowChartCard> {
                             child: Text(
                               detail.grossProfitAmount,
                               key: ValueKey(detail.grossProfitAmount),
-                              style: getBoldStyle(fontSize: 13, color: const Color(0xFF16A34A)),
+                              style: getBoldStyle(fontSize: 13, color: ColorManager.dashboardGreen),
                             ),
                           ),
                         ],
@@ -489,7 +493,7 @@ class _MultiLineChartPainter extends CustomPainter {
     canvas.drawLine(Offset(0, size.height), Offset(size.width, size.height), gridPaint);
 
     if (showSale && salePoints.isNotEmpty) {
-      _drawSmoothCurve(canvas, size, salePoints, const Color(0xFF16A34A));
+      _drawSmoothCurve(canvas, size, salePoints, ColorManager.dashboardGreen);
     }
     if (showPurchase && purchasePoints.isNotEmpty) {
       _drawSmoothCurve(canvas, size, purchasePoints, const Color(0xFFEA580C));
@@ -509,7 +513,7 @@ class _MultiLineChartPainter extends CustomPainter {
 
     // Highlight points on last point
     if (showSale && salePoints.isNotEmpty) {
-      _drawHighlightDot(canvas, Offset(lastX, size.height - (salePoints.last * size.height)), const Color(0xFF16A34A));
+      _drawHighlightDot(canvas, Offset(lastX, size.height - (salePoints.last * size.height)), ColorManager.dashboardGreen);
     }
     if (showPurchase && purchasePoints.isNotEmpty) {
       _drawHighlightDot(canvas, Offset(lastX, size.height - (purchasePoints.last * size.height)), const Color(0xFFEA580C));

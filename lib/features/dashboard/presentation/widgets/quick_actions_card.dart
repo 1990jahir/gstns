@@ -18,8 +18,8 @@ class QuickActionsCard extends StatelessWidget {
       {
         'label': 'Create\nInvoice',
         'icon': Icons.post_add_rounded,
-        'color': const Color(0xFF16A34A),
-        'bgColor': const Color(0xFFDCFCE7),
+        'color': ColorManager.dashboardGreen,
+        'bgColor': ColorManager.dashboardGreen.withValues(alpha: 0.14),
       },
       {
         'label': 'Create\nPurchase',

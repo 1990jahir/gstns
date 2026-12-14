@@ -56,7 +56,7 @@ class IncomeExpenseCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 20),
-          _buildItem(title: StringManager.totalIncome, amount: '₹ 0.00', dotColor: Colors.green, isDark: isDark),
+          _buildItem(title: StringManager.totalIncome, amount: '₹ 0.00', dotColor: ColorManager.dashboardGreen, isDark: isDark),
           const SizedBox(height: 16),
           _buildItem(title: StringManager.totalExpense, amount: '₹ 0.00', dotColor: Colors.red, isDark: isDark),
           const SizedBox(height: 20),

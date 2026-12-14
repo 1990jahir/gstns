@@ -97,11 +97,11 @@ class MetricCardWithChart extends StatelessWidget {
               const SizedBox(width: 12),
               Row(
                 children: [
-                  const Icon(Icons.trending_up, color: Colors.green, size: 14),
+                  const Icon(Icons.trending_up, color: ColorManager.dashboardGreen, size: 14),
                   const SizedBox(width: 2),
                   Text(
                     '+$percentage',
-                    style: getBoldStyle(fontSize: FontManager.s12, color: Colors.green),
+                    style: getBoldStyle(fontSize: FontManager.s12, color: ColorManager.dashboardGreen),
                   ),
                 ],
               ),

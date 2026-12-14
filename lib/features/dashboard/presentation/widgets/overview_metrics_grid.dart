@@ -112,10 +112,11 @@ class OverviewMetricsGrid extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
 
         // 2x2 Metric Cards Grid
         GridView.count(
+          padding: EdgeInsets.zero,
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
@@ -129,8 +130,8 @@ class OverviewMetricsGrid extends ConsumerWidget {
               subtext: taxItem.count,
               trend: taxItem.trend,
               isPositiveTrend: taxItem.isPositive,
-              themeColor: const Color(0xFF16A34A),
-              iconBgColor: const Color(0xFFDCFCE7),
+              themeColor: ColorManager.dashboardGreen,
+              iconBgColor: ColorManager.dashboardGreen.withValues(alpha: 0.14),
               icon: Icons.description_outlined,
               sparklinePoints: taxItem.sparklinePoints,
             ),
@@ -260,7 +261,7 @@ class OverviewMetricsGrid extends ConsumerWidget {
               Icon(
                 isPositiveTrend ? Icons.trending_up_rounded : Icons.trending_down_rounded,
                 size: 14,
-                color: isPositiveTrend ? const Color(0xFF16A34A) : const Color(0xFFEA580C),
+                color: isPositiveTrend ? ColorManager.dashboardGreen : const Color(0xFFEA580C),
               ),
               const SizedBox(width: 3),
               Expanded(
@@ -272,7 +273,7 @@ class OverviewMetricsGrid extends ConsumerWidget {
                     overflow: TextOverflow.ellipsis,
                     style: getBoldStyle(
                       fontSize: FontManager.s10,
-                      color: isPositiveTrend ? const Color(0xFF16A34A) : const Color(0xFFEA580C),
+                      color: isPositiveTrend ? ColorManager.dashboardGreen : const Color(0xFFEA580C),
                     ),
                   ),
                 ),

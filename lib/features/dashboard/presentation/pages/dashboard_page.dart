@@ -13,149 +13,235 @@ import '../widgets/overview_metrics_grid.dart';
 import '../widgets/quick_actions_card.dart';
 import '../widgets/recent_activity_list.dart';
 
-/// Client-Choice Revamped Dashboard Page with functional dropdowns and dynamic demo datasets.
+/// Home Dashboard with web-style pinned action bar (Hamburger menu, Search,
+/// Notification bell with green badge, Profile avatar) and dynamic business overview.
 class DashboardPage extends ConsumerWidget {
-  const DashboardPage({super.key});
+  final VoidCallback? onMenuTap;
+
+  const DashboardPage({super.key, this.onMenuTap});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardState = ref.watch(dashboardNotifierProvider);
     final isDark = context.theme.brightness == Brightness.dark;
-
-    final fyOptions = ['FY 2026-27', 'FY 2025-26', 'FY 2024-25'];
+    const fyOptions = ['FY 2026-27', 'FY 2025-26', 'FY 2024-25'];
 
     return Scaffold(
-      backgroundColor: isDark ? ColorManager.darkBackgroundApp : const Color(0xFFF4F6F8),
-      body: RefreshIndicator(
-        color: ColorManager.primaryGreen,
-        onRefresh: () async {
-          await Future.delayed(const Duration(milliseconds: 600));
-          if (!context.mounted) return;
-          context.showSnackBar('Dashboard refreshed with latest data');
-        },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Top Forest Green Header
-              Container(
-                color: ColorManager.primaryGreen,
-                child: SafeArea(
-                  bottom: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+      backgroundColor:
+          isDark ? ColorManager.darkBackgroundApp : const Color(0xFFF4F6F8),
+      body: Column(
+        children: [
+          // Pinned Web-Style Action Bar (Hamburger left; Search, Notifications, Profile right)
+          Container(
+            decoration: BoxDecoration(
+              color: isDark ? ColorManager.darkCard : const Color(0xFFF2FAF5),
+              border: Border(
+                bottom: BorderSide(
+                  color: isDark
+                      ? ColorManager.darkBorder
+                      : const Color(0xFFDCEEE3),
+                ),
+              ),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 14, 10),
+                child: Row(
+                  children: [
+                    // Hamburger Menu Trigger
+                    Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: onMenuTap ??
+                            () => Scaffold.maybeOf(context)?.openDrawer(),
+                        borderRadius: BorderRadius.circular(11),
+                        child: Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: isDark
+                                ? ColorManager.darkCardSurface
+                                : Colors.white,
+                            borderRadius: BorderRadius.circular(11),
+                            border: Border.all(
+                              color: isDark
+                                  ? ColorManager.darkBorder
+                                  : const Color(0xFFD5EBD9),
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.menu_rounded,
+                            color: isDark
+                                ? Colors.white
+                                : const Color(0xFF0F172A),
+                            size: 22,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+
+                    // Company Name & GSTIN
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Kumar Electricals',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: getBoldStyle(
+                              fontSize: FontManager.s15,
+                              color: isDark
+                                  ? ColorManager.darkTextPrimary
+                                  : const Color(0xFF0F172A),
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            'GSTIN 19ABCDE1234F1Z5',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w500,
+                              color: isDark
+                                  ? ColorManager.darkTextSecondary
+                                  : const Color(0xFF475569),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Web Action Bar Right Icons: Search, Notifications Badge, Avatar
+                    IconButton(
+                      onPressed: () => context.showSnackBar('Search opened'),
+                      icon: Icon(
+                        Icons.search_rounded,
+                        color: isDark ? Colors.white : const Color(0xFF334155),
+                        size: 23,
+                      ),
+                      tooltip: 'Search',
+                    ),
+                    Stack(
+                      clipBehavior: Clip.none,
                       children: [
-                        // Top Bar: Profile Avatar, Company, GSTIN, & Action Icons
-                        Row(
-                          children: [
-                            // AS Avatar
-                            GestureDetector(
-                              onTap: () => context.push(AppRouter.profile),
-                              child: Container(
-                                width: 38,
-                                height: 38,
-                                decoration: const BoxDecoration(
-                                  color: ColorManager.mintAvatarBg,
-                                  shape: BoxShape.circle,
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  'AS',
-                                  style: getBoldStyle(
-                                    fontSize: FontManager.s14,
-                                    color: ColorManager.mintAvatarText,
-                                  ),
-                                ),
+                        IconButton(
+                          onPressed: () =>
+                              context.showSnackBar('You have 3 notifications'),
+                          icon: Icon(
+                            Icons.notifications_none_rounded,
+                            color:
+                                isDark ? Colors.white : const Color(0xFF334155),
+                            size: 23,
+                          ),
+                          tooltip: 'Notifications',
+                        ),
+                        Positioned(
+                          top: 7,
+                          right: 7,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 4.5,
+                              vertical: 2,
+                            ),
+                            decoration: const BoxDecoration(
+                              color: ColorManager.dashboardGreen,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Text(
+                              '3',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                                height: 1,
                               ),
                             ),
-                            const SizedBox(width: 10),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                      onTap: () => context.push(AppRouter.profile),
+                      child: Container(
+                        width: 34,
+                        height: 34,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [
+                              ColorManager.dashboardGreen,
+                              ColorManager.dashboardGreenDark,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          'AS',
+                          style: getBoldStyle(
+                            fontSize: FontManager.s12,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
 
-                            // Company Name & GSTIN
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Kumar Electricals',
-                                    style: getBoldStyle(
-                                      fontSize: FontManager.s15,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'GSTIN 19ABCDE1234F1Z5',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w400,
-                                      color: Colors.white.withValues(alpha: 0.85),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // Top Right Icons: Search, Notifications (with badge 3), Support
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                IconButton(
-                                  onPressed: () => context.showSnackBar('Search opened'),
-                                  icon: const Icon(Icons.search_rounded, color: Colors.white, size: 24),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                                ),
-                                const SizedBox(width: 6),
-                                Stack(
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    IconButton(
-                                      onPressed: () => context.showSnackBar('You have 3 notifications'),
-                                      icon: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 24),
-                                      padding: EdgeInsets.zero,
-                                      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                                    ),
-                                    Positioned(
-                                      top: 2,
-                                      right: 2,
-                                      child: Container(
-                                        padding: const EdgeInsets.all(3.5),
-                                        decoration: const BoxDecoration(
-                                          color: Color(0xFFEF4444),
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: const Text(
-                                          '3',
-                                          style: TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.bold,
-                                            height: 1,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(width: 6),
-                                IconButton(
-                                  onPressed: () => context.showSnackBar('Customer support assistant'),
-                                  icon: const Icon(Icons.headset_mic_outlined, color: Colors.white, size: 24),
-                                  padding: EdgeInsets.zero,
-                                  constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-                                ),
-                              ],
+          // Scrollable & Refreshable Dashboard Content Body
+          Expanded(
+            child: RefreshIndicator(
+              color: ColorManager.dashboardGreen,
+              onRefresh: () async {
+                await Future.delayed(const Duration(milliseconds: 600));
+                if (!context.mounted) return;
+                context.showSnackBar('Dashboard refreshed with latest data');
+              },
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Welcome Banner + Functional FY Switcher
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [
+                              ColorManager.dashboardGreenDark,
+                              ColorManager.dashboardGreen,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: [
+                            BoxShadow(
+                              color: ColorManager.dashboardGreen
+                                  .withValues(alpha: 0.22),
+                              blurRadius: 14,
+                              offset: const Offset(0, 6),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 22),
-
-                        // Welcome Greeting & Functional FY Dropdown
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
                           children: [
                             Expanded(
                               child: Column(
@@ -164,41 +250,50 @@ class DashboardPage extends ConsumerWidget {
                                   Text(
                                     'Welcome back, Arpan',
                                     style: getBoldStyle(
-                                      fontSize: 22,
+                                      fontSize: FontManager.s18,
                                       color: Colors.white,
                                     ),
                                   ),
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 2),
                                   Text(
                                     "Here's what's happening with your business today.",
                                     style: TextStyle(
-                                      fontSize: 12.5,
-                                      color: Colors.white.withValues(alpha: 0.85),
+                                      fontSize: 11.5,
+                                      color:
+                                          Colors.white.withValues(alpha: 0.88),
                                     ),
                                   ),
                                 ],
                               ),
                             ),
                             const SizedBox(width: 10),
-
-                            // Functional FY Dropdown Pill
                             PopupMenuButton<String>(
                               onSelected: (fy) {
-                                ref.read(dashboardNotifierProvider.notifier).setFY(fy);
+                                ref
+                                    .read(dashboardNotifierProvider.notifier)
+                                    .setFY(fy);
                                 context.showSnackBar('Switched to $fy');
                               },
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              color: isDark ? ColorManager.darkCard : Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              color:
+                                  isDark ? ColorManager.darkCard : Colors.white,
                               elevation: 8,
                               offset: const Offset(0, 36),
                               itemBuilder: (context) => fyOptions.map((fy) {
-                                final isSelected = fy == dashboardState.selectedFY;
+                                final isSelected =
+                                    fy == dashboardState.selectedFY;
                                 return PopupMenuItem<String>(
                                   value: fy,
                                   child: Row(
                                     children: [
                                       if (isSelected)
-                                        const Icon(Icons.check_rounded, color: ColorManager.primaryGreen, size: 16)
+                                        const Icon(
+                                          Icons.check_rounded,
+                                          color: ColorManager.dashboardGreen,
+                                          size: 16,
+                                        )
                                       else
                                         const SizedBox(width: 16),
                                       const SizedBox(width: 6),
@@ -206,10 +301,14 @@ class DashboardPage extends ConsumerWidget {
                                         fy,
                                         style: TextStyle(
                                           fontSize: 12,
-                                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                          fontWeight: isSelected
+                                              ? FontWeight.bold
+                                              : FontWeight.normal,
                                           color: isSelected
-                                              ? ColorManager.primaryGreen
-                                              : (isDark ? Colors.white : const Color(0xFF0F172A)),
+                                              ? ColorManager.dashboardGreen
+                                              : (isDark
+                                                  ? Colors.white
+                                                  : const Color(0xFF0F172A)),
                                         ),
                                       ),
                                     ],
@@ -217,10 +316,13 @@ class DashboardPage extends ConsumerWidget {
                                 );
                               }).toList(),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
                                 decoration: BoxDecoration(
-                                  color: ColorManager.darkForestGreen,
-                                  borderRadius: BorderRadius.circular(8),
+                                  color: Colors.white.withValues(alpha: 0.16),
+                                  borderRadius: BorderRadius.circular(10),
                                   border: Border.all(
                                     color: Colors.white.withValues(alpha: 0.25),
                                   ),
@@ -231,15 +333,15 @@ class DashboardPage extends ConsumerWidget {
                                     Text(
                                       dashboardState.selectedFY,
                                       style: const TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w600,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w700,
                                         color: Colors.white,
                                       ),
                                     ),
                                     const SizedBox(width: 4),
                                     const Icon(
                                       Icons.keyboard_arrow_down_rounded,
-                                      size: 16,
+                                      size: 15,
                                       color: Colors.white,
                                     ),
                                   ],
@@ -248,46 +350,37 @@ class DashboardPage extends ConsumerWidget {
                             ),
                           ],
                         ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+                      ),
+                      const SizedBox(height: 14),
 
-              // Overlapping Content Body
-              Transform.translate(
-                offset: const Offset(0, -18),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
                       // Income vs Expense Summary Card
                       IncomeExpenseSummaryCard(isDark: isDark),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 14),
 
-                      // Overview Metrics Grid (Tax Invoices, E-Way Bills, Purchase, Credit Notes)
+                      // Overview Metrics Grid
                       OverviewMetricsGrid(isDark: isDark),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 14),
 
                       // Quick Actions & Import Banner
                       const QuickActionsCard(),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 14),
 
                       // Sale, Purchase & Credit Note Flow Card
-                      FlowChartCard(selectedFilter: dashboardState.selectedFlowRange),
-                      const SizedBox(height: 20),
+                      FlowChartCard(
+                        selectedFilter: dashboardState.selectedFlowRange,
+                      ),
+                      const SizedBox(height: 14),
 
                       // Recent Activity
                       const RecentActivityList(),
-                      const SizedBox(height: 100), // Spacing for floating navbar
+                      const SizedBox(height: 92), // Clearance for Support FAB
                     ],
                   ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

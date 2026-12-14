@@ -134,7 +134,7 @@ class MenuBottomSheet extends ConsumerWidget {
                   children: [
                     _buildSectionHeader(context, 'GENERAL', isDark),
                     const SizedBox(height: 8),
-                    _buildMenuCard(context, icon: Icons.dashboard_rounded, title: StringManager.dashboardTitle, color: Colors.green, isDark: isDark, onTap: () => Navigator.pop(context)),
+                    _buildMenuCard(context, icon: Icons.dashboard_rounded, title: StringManager.dashboardTitle, color: ColorManager.dashboardGreen, isDark: isDark, onTap: () => Navigator.pop(context)),
                     const SizedBox(height: 8),
                     _buildMenuCard(context, icon: Icons.person_rounded, title: 'Profile & Company', color: Colors.cyan, isDark: isDark, onTap: () {
                       Navigator.pop(context);
