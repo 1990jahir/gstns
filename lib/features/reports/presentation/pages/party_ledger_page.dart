@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../../../core/res/color_manager.dart';
-import '../../../../core/res/font_manager.dart';
-import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/expandable_fintech_card.dart';
+import '../../../../core/widgets/module_page_header.dart';
+import '../../../../core/widgets/module_summary_card.dart';
 
-/// Modern Party (Customer / Vendor) Statement Ledger Page.
+/// Dashboard-inspired Party Statement & Ledger Page with Forest Green header,
+/// overlapping balance KPI card, and animated expandable ledger vouchers.
 class PartyLedgerPage extends StatelessWidget {
   const PartyLedgerPage({super.key});
 
@@ -48,122 +51,104 @@ class PartyLedgerPage extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        title: Text(
-          'Party Statement & Ledger',
-          style: getBoldStyle(
-            fontSize: FontManager.s18,
-            color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
-          ),
+      backgroundColor: isDark ? ColorManager.darkBackgroundApp : const Color(0xFFF4F6F8),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab_party_ledger',
+        onPressed: () => context.showSnackBar('Downloading Ledger PDF...'),
+        backgroundColor: ColorManager.primaryGreen,
+        icon: const Icon(Icons.download_rounded, color: Colors.white),
+        label: const Text(
+          'Download PDF',
+          style: TextStyle(fontWeight: FontWeight.w700, color: Colors.white, fontFamily: 'Inter'),
         ),
-        backgroundColor: isDark ? ColorManager.darkCard : Colors.white,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.share_rounded),
-            tooltip: 'Share Statement via WhatsApp',
-            onPressed: () => context.showSnackBar('Sharing Ledger PDF via WhatsApp...'),
-          ),
-          IconButton(
-            icon: const Icon(Icons.download_rounded),
-            tooltip: 'Download PDF',
-            onPressed: () => context.showSnackBar('Downloading Ledger PDF...'),
-          ),
-        ],
       ),
-      body: SafeArea(
-        top: false,
-        bottom: true,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // Party Header Card
-            Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('GE T&D INDIA LIMITED', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text('GSTIN: 05AAACG2115R1ZN • Period: 01 Oct 2026 to 31 Oct 2026', style: TextStyle(fontSize: 12, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B))),
-                  const Divider(height: 18),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text('Closing Net Receivable', style: TextStyle(fontSize: 12)),
-                      Text('₹ 12,500.00 Dr', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Colors.orange)),
-                    ],
+      body: Column(
+        children: [
+          ModulePageHeader(
+            title: 'Party Statement & Ledger',
+            subtitle: 'GE T&D INDIA LIMITED • 05AAACG2115R1ZN',
+            bottomPadding: 14,
+            secondaryActionIcon: Icons.share_rounded,
+            secondaryActionTooltip: 'Share via WhatsApp',
+            onSecondaryActionTap: () => context.showSnackBar('Sharing Ledger PDF via WhatsApp...'),
+            onRefreshTap: () => context.showSnackBar('Refreshing Party Ledger...'),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              color: ColorManager.primaryGreen,
+              onRefresh: () async {
+                await Future.delayed(const Duration(milliseconds: 500));
+                if (!context.mounted) return;
+                context.showSnackBar('Party statement synced');
+              },
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+                slivers: [
+                  const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(16, 14, 16, 10),
+                      child: ModuleSummaryCard(
+                        label: 'Closing Net Receivable',
+                        heroValue: '₹ 12,500.00 Dr',
+                        heroSuffix: '01 Oct – 31 Oct 2026',
+                        badgeText: '4 Entries',
+                        leftTitle: 'Total Billed (Dr)',
+                        leftValue: '₹ 1,45,000.00',
+                        leftColor: Colors.blue,
+                        leftRatio: 1.0,
+                        rightTitle: 'Total Settled (Cr)',
+                        rightValue: '₹ 1,32,500.00',
+                        rightColor: ColorManager.primaryGreen,
+                        rightRatio: 0.91,
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 100),
+                    sliver: SliverList(
+                      delegate: SliverChildBuilderDelegate(
+                        (context, index) {
+                          final entry = _ledgerEntries[index];
+                          final isCredit = entry['credit'] != '₹ 0.00';
+                          final isDebit = entry['debit'] != '₹ 0.00';
+                          return AnimatedListItem(
+                            index: index,
+                            child: ExpandableFintechCard(
+                              slNo: index + 1,
+                              primaryCode: entry['refNo'] as String,
+                              dateText: entry['date'] as String,
+                              statusText: isCredit ? 'Credit' : (isDebit ? 'Debit' : 'Opening'),
+                              statusColor: isCredit
+                                  ? ColorManager.primaryGreen
+                                  : (isDebit ? Colors.blue : Colors.grey),
+                              title: entry['particulars'] as String,
+                              subtitle: 'Running Balance: ${entry['balance']}',
+                              amountLabel: isCredit ? 'Credit (Cr)' : (isDebit ? 'Debit (Dr)' : 'Opening'),
+                              amountValue: isCredit
+                                  ? entry['credit'] as String
+                                  : (isDebit ? entry['debit'] as String : entry['balance'] as String),
+                              amountColor: isCredit ? ColorManager.primaryGreen : Colors.blue,
+                              showQuickActions: false,
+                              expandedFields: [
+                                CardMetaField(label: 'Date', value: entry['date'] as String),
+                                CardMetaField(label: 'Ref No.', value: entry['refNo'] as String, isBold: true),
+                                CardMetaField(label: 'Debit (Billed)', value: entry['debit'] as String, valueColor: Colors.blue),
+                                CardMetaField(label: 'Credit (Received)', value: entry['credit'] as String, valueColor: ColorManager.primaryGreen),
+                                CardMetaField(label: 'Running Balance', value: entry['balance'] as String, isBold: true),
+                              ],
+                            ),
+                          );
+                        },
+                        childCount: _ledgerEntries.length,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-
-            // Ledger Entries
-            ..._ledgerEntries.map((entry) {
-              return Container(
-                margin: const EdgeInsets.only(bottom: 12),
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text(entry['date'], style: TextStyle(fontSize: 12, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B))),
-                        Text(entry['refNo'], style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ColorManager.primaryGreen)),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    Text(entry['particulars'], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
-                    const Divider(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        if (entry['debit'] != '₹ 0.00')
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Debit (Billed)', style: TextStyle(fontSize: 10, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B))),
-                              Text(entry['debit'], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.blue)),
-                            ],
-                          ),
-                        if (entry['credit'] != '₹ 0.00')
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Credit (Received)', style: TextStyle(fontSize: 10, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B))),
-                              Text(entry['credit'], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: ColorManager.primaryGreen)),
-                            ],
-                          ),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.end,
-                          children: [
-                            Text('Running Balance', style: TextStyle(fontSize: 10, color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B))),
-                            Text(entry['balance'], style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800)),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            }),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
-

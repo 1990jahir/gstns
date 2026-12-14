@@ -1,5 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/res/string_manager.dart';
+import '../../domain/repositories/reports_repository.dart';
+
+export '../../data/models/reports_models.dart';
+
+final reportsRepositoryProvider = Provider((ref) => ReportsRepository());
 
 class ReportsState {
   final String startDate;
