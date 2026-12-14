@@ -1,9 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
+import '../../../../core/widgets/app_switch_tile.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import 'company_dropdown_field.dart';
@@ -68,7 +68,7 @@ class _InvoiceSettingsFormState extends State<InvoiceSettingsForm> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.all(18.0),
       decoration: BoxDecoration(
         color: widget.isDark ? ColorManager.darkCard : Colors.white,
         borderRadius: BorderRadius.circular(24),
@@ -84,74 +84,77 @@ class _InvoiceSettingsFormState extends State<InvoiceSettingsForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header Row with Preview Button
+          // Header Row with Preview Button (Expanded prevents horizontal text clipping)
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    StringManager.invoiceSettingsTitle,
-                    style: getBoldStyle(
-                      fontSize: FontManager.s18,
-                      color: widget.isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
-                    ),
+              Expanded(
+                child: Text(
+                  StringManager.invoiceSettingsTitle,
+                  style: getBoldStyle(
+                    fontSize: FontManager.s18,
+                    color: widget.isDark
+                        ? ColorManager.darkTextPrimary
+                        : ColorManager.lightTextPrimary,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    StringManager.manageInvoiceLooks,
-                    style: getRegularStyle(
-                      fontSize: FontManager.s13,
-                      color: widget.isDark ? ColorManager.darkTextSecondary : ColorManager.lightTextSecondary,
-                    ),
-                  ),
-                ],
+                ),
               ),
+              const SizedBox(width: 10),
               ElevatedButton.icon(
                 onPressed: widget.onPreview,
-                icon: const Icon(Icons.preview_rounded, size: 16, color: Colors.white),
-                label: Text(StringManager.previewInvoiceBtn, style: getBoldStyle(fontSize: FontManager.s12, color: Colors.white)),
+                icon: const Icon(Icons.preview_rounded,
+                    size: 15, color: Colors.white),
+                label: Text(
+                  StringManager.previewInvoiceBtn,
+                  style: getBoldStyle(
+                      fontSize: FontManager.s12, color: Colors.white),
+                ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: ColorManager.primaryGreen,
+                  backgroundColor: ColorManager.dashboardGreen,
                   elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 6),
+          Text(
+            StringManager.manageInvoiceLooks,
+            style: getRegularStyle(
+              fontSize: FontManager.s12,
+              color: widget.isDark
+                  ? ColorManager.darkTextSecondary
+                  : ColorManager.lightTextSecondary,
+            ),
+          ),
+          const SizedBox(height: 20),
 
           // Business Information (Displayed on Invoice)
           Text(
             StringManager.businessInfoDisplayed,
-            style: getBoldStyle(fontSize: FontManager.s16, color: ColorManager.primaryGreen),
+            style: getBoldStyle(
+                fontSize: FontManager.s16, color: ColorManager.dashboardGreenDark),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           const Divider(height: 1),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
-          Row(
-            children: [
-              Expanded(
-                child: GlobalInputField(
-                  label: StringManager.companyName,
-                  hintText: 'Company Name',
-                  controller: _companyController,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: GlobalInputField(
-                  label: StringManager.emailLabel,
-                  hintText: 'Email',
-                  controller: _emailController,
-                ),
-              ),
-            ],
+          GlobalInputField(
+            label: StringManager.companyName,
+            hintText: 'Company Name',
+            controller: _companyController,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          GlobalInputField(
+            label: StringManager.emailLabel,
+            hintText: 'Email Address',
+            controller: _emailController,
+            keyboardType: TextInputType.emailAddress,
+          ),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
@@ -161,7 +164,7 @@ class _InvoiceSettingsFormState extends State<InvoiceSettingsForm> {
                   controller: _phoneController,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
               Expanded(
                 child: GlobalInputField(
                   label: 'WhatsApp Number',
@@ -171,7 +174,7 @@ class _InvoiceSettingsFormState extends State<InvoiceSettingsForm> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
@@ -181,7 +184,7 @@ class _InvoiceSettingsFormState extends State<InvoiceSettingsForm> {
                   controller: _gstinController,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
               Expanded(
                 child: GlobalInputField(
                   label: StringManager.panLabel,
@@ -191,28 +194,21 @@ class _InvoiceSettingsFormState extends State<InvoiceSettingsForm> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: GlobalInputField(
-                  label: StringManager.address1Label,
-                  hintText: 'Address 1',
-                  controller: _address1Controller,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: GlobalInputField(
-                  label: StringManager.address2Label,
-                  hintText: 'Address 2',
-                  controller: _address2Controller,
-                ),
-              ),
-            ],
+          const SizedBox(height: 14),
+          GlobalInputField(
+            label: StringManager.address1Label,
+            hintText: 'Address Line 1',
+            controller: _address1Controller,
+          ),
+          const SizedBox(height: 14),
+          GlobalInputField(
+            label: StringManager.address2Label,
+            hintText: 'Address Line 2 (Optional)',
+            controller: _address2Controller,
           ),
           const SizedBox(height: 16),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: CompanyDropdownField(
@@ -301,27 +297,43 @@ class _InvoiceSettingsFormState extends State<InvoiceSettingsForm> {
           _buildIosSwitchRow(StringManager.showBankDetailsInvoiceLabel, _showBankDetails, (val) => setState(() => _showBankDetails = val), widget.isDark),
           const SizedBox(height: 32),
 
-          // Additional Information (Show on Invoice)
+          // Additional Information (Show on Invoice) — compact aligned checkboxes
           Text(
             StringManager.additionalInfoTitle,
-            style: getBoldStyle(fontSize: FontManager.s16, color: ColorManager.primaryGreen),
+            style: getBoldStyle(
+                fontSize: FontManager.s16, color: ColorManager.dashboardGreenDark),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           const Divider(height: 1),
-          const SizedBox(height: 16),
+          const SizedBox(height: 10),
 
-          Wrap(
-            spacing: 24,
-            runSpacing: 12,
+          Row(
             children: [
-              _buildCheckboxOption(StringManager.showEmailLabel, _showEmail, (val) => setState(() => _showEmail = val!)),
-              _buildCheckboxOption(StringManager.showPhoneNumberLabel, _showPhone, (val) => setState(() => _showPhone = val!)),
-              _buildCheckboxOption(StringManager.showGstinLabel, _showGstin, (val) => setState(() => _showGstin = val!)),
-              _buildCheckboxOption(StringManager.showPanLabel, _showPan, (val) => setState(() => _showPan = val!)),
-              _buildCheckboxOption(StringManager.showBankDetailsLabel, _showBankDetails, (val) => setState(() => _showBankDetails = val!)),
+              Expanded(
+                child: _buildCheckboxOption(StringManager.showEmailLabel,
+                    _showEmail, (val) => setState(() => _showEmail = val!)),
+              ),
+              Expanded(
+                child: _buildCheckboxOption(StringManager.showPhoneNumberLabel,
+                    _showPhone, (val) => setState(() => _showPhone = val!)),
+              ),
             ],
           ),
-          const SizedBox(height: 36),
+          Row(
+            children: [
+              Expanded(
+                child: _buildCheckboxOption(StringManager.showGstinLabel,
+                    _showGstin, (val) => setState(() => _showGstin = val!)),
+              ),
+              Expanded(
+                child: _buildCheckboxOption(StringManager.showPanLabel, _showPan,
+                    (val) => setState(() => _showPan = val!)),
+              ),
+            ],
+          ),
+          _buildCheckboxOption(StringManager.showBankDetailsLabel,
+              _showBankDetails, (val) => setState(() => _showBankDetails = val!)),
+          const SizedBox(height: 22),
 
           // Save Button
           CustomButton(
@@ -334,44 +346,54 @@ class _InvoiceSettingsFormState extends State<InvoiceSettingsForm> {
     );
   }
 
-  Widget _buildIosSwitchRow(String label, bool value, ValueChanged<bool> onChanged, bool isDark) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: getMediumStyle(
-            fontSize: FontManager.s14,
-            color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
-          ),
-        ),
-        CupertinoSwitch(
-          value: value,
-          activeTrackColor: ColorManager.primaryGreen,
-          onChanged: onChanged,
-        ),
-      ],
+  Widget _buildIosSwitchRow(
+      String label, bool value, ValueChanged<bool> onChanged, bool isDark) {
+    return AppSwitchTile(
+      title: label,
+      value: value,
+      onChanged: onChanged,
+      padding: const EdgeInsets.symmetric(vertical: 4),
     );
   }
 
-  Widget _buildCheckboxOption(String label, bool value, ValueChanged<bool?> onChanged) {
+  Widget _buildCheckboxOption(
+      String label, bool value, ValueChanged<bool?> onChanged) {
     final isDark = widget.isDark;
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Checkbox(
-          value: value,
-          activeColor: ColorManager.primaryGreen,
-          onChanged: onChanged,
+    return InkWell(
+      onTap: () => onChanged(!value),
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Row(
+          children: [
+            SizedBox(
+              width: 24,
+              height: 24,
+              child: Checkbox(
+                value: value,
+                materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                visualDensity: VisualDensity.compact,
+                activeColor: ColorManager.dashboardGreen,
+                onChanged: onChanged,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: getRegularStyle(
+                  fontSize: FontManager.s13,
+                  color: isDark
+                      ? ColorManager.darkTextPrimary
+                      : ColorManager.lightTextPrimary,
+                ),
+              ),
+            ),
+          ],
         ),
-        Text(
-          label,
-          style: getRegularStyle(
-            fontSize: FontManager.s13,
-            color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }

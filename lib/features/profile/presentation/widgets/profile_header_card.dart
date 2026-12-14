@@ -16,12 +16,12 @@ class ProfileHeaderCard extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF047857), Color(0xFF059669), Color(0xFF10B981)],
+          colors: [ColorManager.dashboardGreenDark, ColorManager.dashboardGreen],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: ColorManager.primaryGreen.withValues(alpha: 0.35),
+            color: ColorManager.dashboardGreen.withValues(alpha: 0.35),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
@@ -37,7 +37,7 @@ class ProfileHeaderCard extends StatelessWidget {
             ),
             child: const CircleAvatar(
               radius: 30,
-              backgroundColor: ColorManager.primaryGreen,
+              backgroundColor: ColorManager.dashboardGreen,
               child: Text(
                 'SB',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),

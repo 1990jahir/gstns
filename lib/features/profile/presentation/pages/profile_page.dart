@@ -7,6 +7,7 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../widgets/profile_actions.dart';
 import '../widgets/profile_field_tile.dart';
 import '../widgets/profile_header_card.dart';
@@ -24,6 +25,10 @@ class ProfilePage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF7F8FA),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context),
         title: Text(
           StringManager.profileDetailsTitle,
           style: getBoldStyle(
@@ -73,7 +78,7 @@ class ProfilePage extends ConsumerWidget {
                         icon: Icons.phone_outlined,
                         label: StringManager.profileContactLabel,
                         value: StringManager.profileContactValue,
-                        color: Colors.green,
+                        color: ColorManager.dashboardGreen,
                       ),
                     ],
                   ),
@@ -146,7 +151,7 @@ class ProfilePage extends ConsumerWidget {
                         icon: Icons.description_outlined,
                         title: StringManager.invoiceSettingsTab,
                         subtitle: StringManager.invoiceSettingsSubtitle,
-                        color: Colors.green,
+                        color: ColorManager.dashboardGreen,
                         isDark: isDark,
                         onTap: () => context.push(AppRouter.invoiceSettings),
                       ),

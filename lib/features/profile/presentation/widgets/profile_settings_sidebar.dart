@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/styles_manager.dart';
-import '../../../../core/router/app_router.dart';
 
 /// Clean decoupled Sidebar widget for Profile Settings categories.
 class ProfileSettingsSidebar extends StatelessWidget {
@@ -55,14 +53,7 @@ class ProfileSettingsSidebar extends StatelessWidget {
                   color: isDark ? ColorManager.darkTextSecondary : ColorManager.lightTextSecondary,
                 ),
               ),
-              onTap: () {
-                onSelected(index);
-                if (index == 1) {
-                  context.push(AppRouter.companySettings);
-                } else if (index == 2) {
-                  context.push(AppRouter.invoiceSettings);
-                }
-              },
+              onTap: () => onSelected(index),
             ),
           );
         },

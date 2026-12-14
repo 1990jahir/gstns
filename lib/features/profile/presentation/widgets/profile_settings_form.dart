@@ -54,28 +54,31 @@ class ProfileSettingsForm extends StatelessWidget {
         children: [
           // Header Row with Upload Photo
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    StringManager.profileInformationTitle,
-                    style: getBoldStyle(
-                      fontSize: FontManager.s18,
-                      color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      StringManager.profileInformationTitle,
+                      style: getBoldStyle(
+                        fontSize: FontManager.s18,
+                        color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    StringManager.updatePersonalDetails,
-                    style: getRegularStyle(
-                      fontSize: FontManager.s13,
-                      color: isDark ? ColorManager.darkTextSecondary : ColorManager.lightTextSecondary,
+                    const SizedBox(height: 4),
+                    Text(
+                      StringManager.updatePersonalDetails,
+                      style: getRegularStyle(
+                        fontSize: FontManager.s13,
+                        color: isDark ? ColorManager.darkTextSecondary : ColorManager.lightTextSecondary,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 12),
               ElevatedButton.icon(
                 onPressed: onUploadPhoto,
                 icon: const Icon(Icons.camera_alt_outlined, size: 16, color: ColorManager.primaryGreen),
@@ -126,11 +129,15 @@ class ProfileSettingsForm extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Text(
-                            StringManager.profileNameValue,
-                            style: getBoldStyle(
-                              fontSize: FontManager.s16,
-                              color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
+                          Flexible(
+                            child: Text(
+                              StringManager.profileNameValue,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: getBoldStyle(
+                                fontSize: FontManager.s16,
+                                color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -185,47 +192,40 @@ class ProfileSettingsForm extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: GlobalInputField(
-                  label: StringManager.emailLabelProfile,
-                  hintText: 'Email',
-                  controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: GlobalInputField(
-                  label: StringManager.mobileNumberLabel,
-                  hintText: 'Mobile Number',
-                  controller: mobileController,
-                  keyboardType: TextInputType.phone,
-                  suffixWidth: 84.0,
-                  suffixWidget: SizedBox(
-                    height: 38,
-                    child: ElevatedButton(
-                      onPressed: onChangeMobile,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: ColorManager.primaryGreen,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                        elevation: 0,
-                      ),
-                      child: Text(
-                        StringManager.changeBtn,
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          const SizedBox(height: 14),
+          GlobalInputField(
+            label: StringManager.emailLabelProfile,
+            hintText: 'Email',
+            controller: emailController,
+            keyboardType: TextInputType.emailAddress,
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
+          GlobalInputField(
+            label: StringManager.mobileNumberLabel,
+            hintText: 'Mobile Number',
+            controller: mobileController,
+            keyboardType: TextInputType.phone,
+            suffixWidth: 86.0,
+            suffixWidget: SizedBox(
+              height: 36,
+              child: ElevatedButton(
+                onPressed: onChangeMobile,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorManager.dashboardGreen,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  elevation: 0,
+                ),
+                child: Text(
+                  StringManager.changeBtn,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: ProfileDropdownField(
@@ -236,7 +236,7 @@ class ProfileSettingsForm extends StatelessWidget {
                   isDark: isDark,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
               Expanded(
                 child: GlobalInputField(
                   label: StringManager.dobLabel,
@@ -246,31 +246,23 @@ class ProfileSettingsForm extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
-          Row(
-            children: [
-              Expanded(
-                child: ProfileDropdownField(
-                  label: StringManager.preferredLanguageLabel,
-                  value: 'English',
-                  items: const ['English', 'Hindi', 'Bengali', 'Tamil'],
-                  onChanged: (_) {},
-                  isDark: isDark,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: ProfileDropdownField(
-                  label: StringManager.timeZoneLabel,
-                  value: 'India Standard Time (IST) — UTC+05:30',
-                  items: const ['India Standard Time (IST) — UTC+05:30', 'UTC', 'GMT'],
-                  onChanged: (_) {},
-                  isDark: isDark,
-                ),
-              ),
-            ],
+          const SizedBox(height: 14),
+          ProfileDropdownField(
+            label: StringManager.preferredLanguageLabel,
+            value: 'English',
+            items: const ['English', 'Hindi', 'Bengali', 'Tamil'],
+            onChanged: (_) {},
+            isDark: isDark,
           ),
-          const SizedBox(height: 36),
+          const SizedBox(height: 14),
+          ProfileDropdownField(
+            label: StringManager.timeZoneLabel,
+            value: 'India Standard Time (IST) — UTC+05:30',
+            items: const ['India Standard Time (IST) — UTC+05:30', 'UTC', 'GMT'],
+            onChanged: (_) {},
+            isDark: isDark,
+          ),
+          const SizedBox(height: 24),
 
           // Action Buttons
           Row(
@@ -282,7 +274,7 @@ class ProfileSettingsForm extends StatelessWidget {
                   icon: const Icon(Icons.save_rounded, size: 18, color: Colors.white),
                   label: Text(StringManager.saveChangesBtn, style: getBoldStyle(fontSize: FontManager.s15, color: Colors.white)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade700,
+                    backgroundColor: ColorManager.dashboardGreen,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),

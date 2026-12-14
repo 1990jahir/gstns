@@ -67,7 +67,7 @@ class _CompanySettingsFormState extends State<CompanySettingsForm> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.all(18.0),
       decoration: BoxDecoration(
         color: widget.isDark ? ColorManager.darkCard : Colors.white,
         borderRadius: BorderRadius.circular(24),
@@ -83,80 +83,81 @@ class _CompanySettingsFormState extends State<CompanySettingsForm> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Header Row with Upload Logo (Wrapped in Expanded to prevent overflow)
+          // Header Title + Upload Logo (avoids narrow description text wrapping)
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      StringManager.companySettingsTitle,
-                      style: getBoldStyle(
-                        fontSize: FontManager.s18,
-                        color: widget.isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      StringManager.updateCompanyDetails,
-                      style: getRegularStyle(
-                        fontSize: FontManager.s13,
-                        color: widget.isDark ? ColorManager.darkTextSecondary : ColorManager.lightTextSecondary,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  StringManager.companySettingsTitle,
+                  style: getBoldStyle(
+                    fontSize: FontManager.s18,
+                    color: widget.isDark
+                        ? ColorManager.darkTextPrimary
+                        : ColorManager.lightTextPrimary,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  ElevatedButton.icon(
-                    onPressed: widget.onUploadLogo,
-                    icon: const Icon(Icons.business_rounded, size: 16, color: ColorManager.primaryGreen),
-                    label: Text(StringManager.uploadLogo, style: getBoldStyle(fontSize: FontManager.s12, color: ColorManager.primaryGreen)),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ColorManager.primaryGreen.withValues(alpha: 0.12),
-                      elevation: 0,
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                    ),
+              ElevatedButton.icon(
+                onPressed: widget.onUploadLogo,
+                icon: const Icon(Icons.business_rounded,
+                    size: 16, color: ColorManager.dashboardGreenDark),
+                label: Text(
+                  StringManager.uploadLogo,
+                  style: getBoldStyle(
+                    fontSize: FontManager.s12,
+                    color: ColorManager.dashboardGreenDark,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    StringManager.recommendedLogoSize,
-                    style: getRegularStyle(fontSize: FontManager.s10, color: ColorManager.grey),
-                  ),
-                ],
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      ColorManager.dashboardGreen.withValues(alpha: 0.12),
+                  elevation: 0,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 28),
+          const SizedBox(height: 6),
+          Text(
+            '${StringManager.updateCompanyDetails} (${StringManager.recommendedLogoSize})',
+            style: getRegularStyle(
+              fontSize: FontManager.s12,
+              color: widget.isDark
+                  ? ColorManager.darkTextSecondary
+                  : ColorManager.lightTextSecondary,
+            ),
+          ),
+          const SizedBox(height: 20),
 
           // Business Information Section
           Text(
             StringManager.businessInformationTitle,
-            style: getBoldStyle(fontSize: FontManager.s16, color: ColorManager.primaryGreen),
+            style: getBoldStyle(
+                fontSize: FontManager.s16, color: ColorManager.dashboardGreenDark),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           const Divider(height: 1),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
+          CompanyDropdownField(
+            label: StringManager.registrationTypeLabel,
+            value: _registrationType,
+            items: const [
+              'Unregistered Business',
+              'Registered Business - Regular',
+              'Composition'
+            ],
+            onChanged: (val) => setState(() => _registrationType = val!),
+            isDark: widget.isDark,
+          ),
+          const SizedBox(height: 14),
           Row(
             children: [
-              Expanded(
-                child: CompanyDropdownField(
-                  label: StringManager.registrationTypeLabel,
-                  value: _registrationType,
-                  items: const ['Unregistered Business', 'Registered Business - Regular', 'Composition'],
-                  onChanged: (val) => setState(() => _registrationType = val!),
-                  isDark: widget.isDark,
-                ),
-              ),
-              const SizedBox(width: 16),
               Expanded(
                 child: GlobalInputField(
                   label: StringManager.panLabel,
@@ -164,37 +165,41 @@ class _CompanySettingsFormState extends State<CompanySettingsForm> {
                   controller: _panController,
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          GlobalInputField(
-            label: StringManager.companyName,
-            hintText: 'Company Name',
-            controller: _companyController,
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
+              const SizedBox(width: 12),
               Expanded(
-                child: CompanyDropdownField(
-                  label: StringManager.typeOfOrganizationLabel,
-                  value: _typeOfOrg,
-                  items: const ['Foreign Company', 'Private Limited', 'Partnership', 'Proprietorship'],
-                  onChanged: (val) => setState(() => _typeOfOrg = val!),
-                  isDark: widget.isDark,
-                ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: CompanyDropdownField(
-                  label: StringManager.industriesTypeLabel,
-                  value: _industriesType,
-                  items: const ['Advertising & Media', 'Information Technology', 'Manufacturing', 'Retail'],
-                  onChanged: (val) => setState(() => _industriesType = val!),
-                  isDark: widget.isDark,
+                child: GlobalInputField(
+                  label: StringManager.companyName,
+                  hintText: 'Company Name',
+                  controller: _companyController,
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 14),
+          CompanyDropdownField(
+            label: StringManager.typeOfOrganizationLabel,
+            value: _typeOfOrg,
+            items: const [
+              'Foreign Company',
+              'Private Limited',
+              'Partnership',
+              'Proprietorship'
+            ],
+            onChanged: (val) => setState(() => _typeOfOrg = val!),
+            isDark: widget.isDark,
+          ),
+          const SizedBox(height: 14),
+          CompanyDropdownField(
+            label: StringManager.industriesTypeLabel,
+            value: _industriesType,
+            items: const [
+              'Advertising & Media',
+              'Information Technology',
+              'Manufacturing',
+              'Retail'
+            ],
+            onChanged: (val) => setState(() => _industriesType = val!),
+            isDark: widget.isDark,
           ),
           const SizedBox(height: 16),
           CompanyDropdownField(
@@ -282,6 +287,7 @@ class _CompanySettingsFormState extends State<CompanySettingsForm> {
           ),
           const SizedBox(height: 16),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: CompanyDropdownField(
@@ -324,55 +330,60 @@ class _CompanySettingsFormState extends State<CompanySettingsForm> {
           ),
           const SizedBox(height: 24),
 
-          // Rubber Board Report Query Box
+          // Rubber Board Report Query Box (clean vertical hierarchy on mobile)
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: widget.isDark ? ColorManager.darkSurface : const Color(0xFFF0FDF4),
+              color: widget.isDark
+                  ? ColorManager.darkSurface
+                  : ColorManager.dashboardGreen.withValues(alpha: 0.07),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: ColorManager.primaryGreen.withValues(alpha: 0.3)),
+              border: Border.all(
+                  color: ColorManager.dashboardGreen.withValues(alpha: 0.3)),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        StringManager.rubberBoardQuery,
-                        style: getBoldStyle(fontSize: FontManager.s13, color: widget.isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        StringManager.rubberBoardSubtitle,
-                        style: getRegularStyle(fontSize: FontManager.s11, color: ColorManager.grey),
-                      ),
-                    ],
+                Text(
+                  StringManager.rubberBoardQuery,
+                  style: getBoldStyle(
+                    fontSize: FontManager.s13,
+                    color: widget.isDark
+                        ? ColorManager.darkTextPrimary
+                        : ColorManager.lightTextPrimary,
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(height: 4),
+                Text(
+                  StringManager.rubberBoardSubtitle,
+                  style: getRegularStyle(
+                      fontSize: FontManager.s11, color: ColorManager.grey),
+                ),
+                const SizedBox(height: 10),
                 Row(
                   children: [
                     ChoiceChip(
                       label: const Text('No'),
                       selected: !_rubberBoardReport,
-                      onSelected: (val) => setState(() => _rubberBoardReport = false),
-                      selectedColor: Colors.red.withValues(alpha: 0.2),
+                      onSelected: (_) =>
+                          setState(() => _rubberBoardReport = false),
+                      selectedColor: Colors.red.withValues(alpha: 0.18),
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 10),
                     ChoiceChip(
                       label: const Text('Yes'),
                       selected: _rubberBoardReport,
-                      onSelected: (val) => setState(() => _rubberBoardReport = true),
-                      selectedColor: ColorManager.primaryGreen.withValues(alpha: 0.3),
+                      onSelected: (_) =>
+                          setState(() => _rubberBoardReport = true),
+                      selectedColor:
+                          ColorManager.dashboardGreen.withValues(alpha: 0.22),
                     ),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 36),
+          const SizedBox(height: 24),
 
           // Action Buttons
           Row(
@@ -384,7 +395,7 @@ class _CompanySettingsFormState extends State<CompanySettingsForm> {
                   icon: const Icon(Icons.save_rounded, size: 18, color: Colors.white),
                   label: Text(StringManager.saveChangesBtn, style: getBoldStyle(fontSize: FontManager.s15, color: Colors.white)),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green.shade700,
+                    backgroundColor: ColorManager.dashboardGreen,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),

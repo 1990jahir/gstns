@@ -7,6 +7,7 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_loader.dart';
 import '../providers/profile_settings_provider.dart';
 import '../widgets/invoice_settings_form.dart';
@@ -79,6 +80,10 @@ class _InvoiceSettingsPageState extends ConsumerState<InvoiceSettingsPage> {
           ? const Color(0xFF0F172A)
           : const Color(0xFFF7F8FA),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.invoiceSettingsTitle,
           style: getBoldStyle(

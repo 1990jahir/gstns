@@ -1,4 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../domain/repositories/profile_repository.dart';
+
+export '../../data/models/profile_models.dart';
+
+final profileRepositoryProvider = Provider((ref) => ProfileRepository());
 
 class ProfileSettingsState {
   final int selectedCategoryIndex;

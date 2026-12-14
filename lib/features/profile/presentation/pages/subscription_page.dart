@@ -3,6 +3,7 @@ import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 
 /// Modern Subscription & API Credits Wallet Page.
 class SubscriptionPage extends StatelessWidget {
@@ -15,6 +16,10 @@ class SubscriptionPage extends StatelessWidget {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context),
         title: Text(
           'Subscription & API Wallet',
           style: getBoldStyle(
@@ -36,14 +41,14 @@ class SubscriptionPage extends StatelessWidget {
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF065F46), Color(0xFF059669)],
+                  colors: [ColorManager.dashboardGreenDark, ColorManager.dashboardGreen],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF059669).withValues(alpha: 0.35),
+                    color: ColorManager.dashboardGreen.withValues(alpha: 0.35),
                     blurRadius: 18,
                     offset: const Offset(0, 8),
                   ),
@@ -75,7 +80,7 @@ class SubscriptionPage extends StatelessWidget {
                     onPressed: () => context.showSnackBar('Opening Plan Management...'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.white,
-                      foregroundColor: const Color(0xFF065F46),
+                      foregroundColor: ColorManager.dashboardGreenDark,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                     child: const Text('Manage Plan', style: TextStyle(fontWeight: FontWeight.bold)),
