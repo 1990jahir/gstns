@@ -1,35 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../data/models/customer_model.dart';
 import '../../domain/repositories/customer_repository.dart';
 
+export '../../data/models/customer_model.dart';
+
 final customerRepositoryProvider = Provider((ref) => CustomerRepository());
-
-/// Model representing a customer matching the GSTSOF web portal table columns:
-/// SL. No, Action, Customer Name, GSTIN/UIN, Mobile No., Email, City/State, Outstanding Balance, Status
-class CustomerModel {
-  final int slNo;
-  final String customerName;
-  final String companyName;
-  final String gstin;
-  final String mobile;
-  final String email;
-  final String state;
-  final String type; // B2B or B2C
-  final String outstandingBalance;
-  final String status;
-
-  const CustomerModel({
-    required this.slNo,
-    required this.customerName,
-    required this.companyName,
-    required this.gstin,
-    required this.mobile,
-    required this.email,
-    required this.state,
-    required this.type,
-    required this.outstandingBalance,
-    required this.status,
-  });
-}
 
 final customerListProvider = StateProvider<List<CustomerModel>>((ref) {
   return [
@@ -77,23 +52,30 @@ final customerEntriesPerPageProvider = StateProvider<int>((ref) => 50);
 final customerStartDateProvider = StateProvider<String>((ref) => '');
 final customerEndDateProvider = StateProvider<String>((ref) => '');
 final customerSearchByProvider = StateProvider<String>((ref) => 'Customer Name');
+final customerTypeFilterProvider = StateProvider<String>((ref) => 'All');
 final customerSearchQueryProvider = StateProvider<String>((ref) => '');
 
 final filteredCustomersProvider = Provider<List<CustomerModel>>((ref) {
   final customers = ref.watch(customerListProvider);
   final query = ref.watch(customerSearchQueryProvider).trim().toLowerCase();
   final searchBy = ref.watch(customerSearchByProvider);
+  final typeFilter = ref.watch(customerTypeFilterProvider);
 
-  if (query.isEmpty) return customers;
+  var list = customers;
+  if (typeFilter != 'All') {
+    list = list.where((c) => c.type == typeFilter).toList();
+  }
 
-  return customers.where((c) {
+  if (query.isEmpty) return list;
+
+  return list.where((c) {
     if (searchBy == 'GSTIN') {
       return c.gstin.toLowerCase().contains(query);
     } else if (searchBy == 'Mobile') {
       return c.mobile.replaceAll(' ', '').contains(query);
     } else {
       return c.customerName.toLowerCase().contains(query) ||
-             c.companyName.toLowerCase().contains(query);
+          c.companyName.toLowerCase().contains(query);
     }
   }).toList();
 });

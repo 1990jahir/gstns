@@ -6,9 +6,11 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import '../../../../core/widgets/global_loader.dart';
+import '../../../../core/widgets/global_select_field.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 
 /// Modern Add Customer Page featuring organized professional card sections and GSTIN real-time verification.
@@ -118,6 +120,10 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF7F8FA),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           'Add Customer',
           style: getBoldStyle(
@@ -147,37 +153,55 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
                 title: 'GST & Business Treatment',
                 isDark: isDark,
                 children: [
-                  _buildDropdownField('GST Treatment *', _gstTreatment, ['Registered Business - Regular', 'Registered Business - Composition', 'Unregistered Business', 'Consumer'], (val) => setState(() => _gstTreatment = val!)),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: GlobalInputField(
-                          label: 'GSTIN/UIN *',
-                          hintText: '22AAAAA0000A1Z5',
-                          controller: _gstinController,
-                          validator: (v) => v == null || v.isEmpty ? 'Required' : null,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 24.0),
-                        child: ElevatedButton.icon(
-                          onPressed: _onFetchGstin,
-                          icon: const Icon(Icons.sync_rounded, size: 16, color: Colors.white),
-                          label: Text(StringManager.verifyAndAutofillGstinBtn, style: getBoldStyle(fontSize: FontManager.s12, color: Colors.white)),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.orange.shade700,
-                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                        ),
-                      ),
+                  GlobalSelectField(
+                    label: 'GST Treatment *',
+                    hintText: 'Select GST Treatment',
+                    value: _gstTreatment,
+                    items: const [
+                      'Registered Business - Regular',
+                      'Registered Business - Composition',
+                      'Unregistered Business',
+                      'Consumer',
                     ],
+                    onChanged: (val) => setState(() => _gstTreatment = val),
                   ),
                   const SizedBox(height: 16),
-                  _buildDropdownField('Customer Type *', _customerType, ['Business', 'Individual'], (val) => setState(() => _customerType = val!)),
+                  GlobalInputField(
+                    label: 'GSTIN/UIN *',
+                    hintText: '22AAAAA0000A1Z5',
+                    controller: _gstinController,
+                    validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 46,
+                    child: ElevatedButton.icon(
+                      onPressed: _onFetchGstin,
+                      icon: const Icon(Icons.sync_rounded,
+                          size: 16, color: Colors.white),
+                      label: Text(
+                        StringManager.verifyAndAutofillGstinBtn,
+                        style: getBoldStyle(
+                            fontSize: FontManager.s13, color: Colors.white),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.orange.shade700,
+                        elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  GlobalSelectField(
+                    label: 'Customer Type *',
+                    hintText: 'Select Customer Type',
+                    value: _customerType,
+                    items: const ['Business', 'Individual'],
+                    onChanged: (val) => setState(() => _customerType = val),
+                  ),
                 ],
               ),
               const SizedBox(height: 20),
@@ -188,10 +212,17 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
                 isDark: isDark,
                 children: [
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width: 100,
-                        child: _buildDropdownField('Title', _title, ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'M/s'], (val) => setState(() => _title = val!)),
+                        width: 108,
+                        child: GlobalSelectField(
+                          label: 'Title',
+                          hintText: 'Select',
+                          value: _title,
+                          items: const ['Mr.', 'Ms.', 'Mrs.', 'Dr.', 'M/s'],
+                          onChanged: (val) => setState(() => _title = val),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -306,9 +337,16 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
                   ),
                   const SizedBox(height: 16),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
-                        child: _buildDropdownField('State *', _state, ['West Bengal', 'Delhi', 'Maharashtra', 'Karnataka', 'Tamil Nadu', 'Uttar Pradesh'], (val) => setState(() => _state = val!)),
+                        child: GlobalSelectField(
+                          label: 'State *',
+                          hintText: 'Select State',
+                          value: _state,
+                          items: const ['West Bengal', 'Delhi', 'Maharashtra', 'Karnataka', 'Tamil Nadu', 'Uttar Pradesh'],
+                          onChanged: (val) => setState(() => _state = val),
+                        ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -331,9 +369,16 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
                 title: 'Financials & Opening Balance',
                 isDark: isDark,
                 children: [
-                  _buildDropdownField('Payment Terms', _paymentTerms, ['Due on receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60'], (val) => setState(() => _paymentTerms = val!)),
+                  GlobalSelectField(
+                    label: 'Payment Terms',
+                    hintText: 'Select Payment Terms',
+                    value: _paymentTerms,
+                    items: const ['Due on receipt', 'Net 15', 'Net 30', 'Net 45', 'Net 60'],
+                    onChanged: (val) => setState(() => _paymentTerms = val),
+                  ),
                   const SizedBox(height: 16),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Expanded(
                         child: GlobalInputField(
@@ -345,8 +390,14 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
                       ),
                       const SizedBox(width: 12),
                       SizedBox(
-                        width: 110,
-                        child: _buildDropdownField('Type *', _openingBalanceType, ['Dr', 'Cr'], (val) => setState(() => _openingBalanceType = val!)),
+                        width: 112,
+                        child: GlobalSelectField(
+                          label: 'Type *',
+                          hintText: 'Select',
+                          value: _openingBalanceType,
+                          items: const ['Dr', 'Cr'],
+                          onChanged: (val) => setState(() => _openingBalanceType = val),
+                        ),
                       ),
                     ],
                   ),
@@ -438,51 +489,6 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
           ...children,
         ],
       ),
-    );
-  }
-
-  Widget _buildDropdownField(String label, String value, List<String> items, ValueChanged<String?> onChanged) {
-    final isDark = context.theme.brightness == Brightness.dark;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: getMediumStyle(
-            fontSize: FontManager.s13,
-            color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: isDark ? ColorManager.darkSurface : Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: isDark ? ColorManager.darkBorder : const Color(0xFFE5E7EB)),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: value,
-              isExpanded: true,
-              dropdownColor: isDark ? ColorManager.darkCard : Colors.white,
-              items: items
-                  .map((item) => DropdownMenuItem(
-                        value: item,
-                        child: Text(
-                          item,
-                          style: getRegularStyle(
-                            fontSize: FontManager.s14,
-                            color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
-                          ),
-                        ),
-                      ))
-                  .toList(),
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
