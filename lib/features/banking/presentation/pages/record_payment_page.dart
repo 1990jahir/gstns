@@ -5,6 +5,8 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/animated_segmented_tabs.dart';
+import '../../../../core/widgets/animated_tab_content.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import '../../../../core/widgets/global_select_field.dart';
@@ -116,165 +118,88 @@ class _RecordPaymentPageState extends State<RecordPaymentPage> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              // Payment Type Toggle (Received vs Paid)
-              Container(
+              // Payment Type Toggle (Received vs Paid) with sliding thumb
+              AnimatedSegmentedTabs(
                 height: 48,
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : const Color(0xFFF1F5F9),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0)),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => setState(() => _paymentType = 'Received'),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          decoration: BoxDecoration(
-                            color: _paymentType == 'Received'
-                                ? ColorManager.dashboardGreen
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.arrow_downward_rounded,
-                                    size: 15,
-                                    color: _paymentType == 'Received'
-                                        ? Colors.white
-                                        : (isDark
-                                            ? const Color(0xFF94A3B8)
-                                            : const Color(0xFF64748B))),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    'Received (Inward)',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: _paymentType == 'Received'
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: _paymentType == 'Received'
-                                          ? Colors.white
-                                          : (isDark
-                                              ? const Color(0xFF94A3B8)
-                                              : const Color(0xFF64748B)),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: GestureDetector(
-                        onTap: () => setState(() => _paymentType = 'Paid'),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
-                          decoration: BoxDecoration(
-                            color: _paymentType == 'Paid'
-                                ? Colors.redAccent
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.arrow_upward_rounded,
-                                    size: 15,
-                                    color: _paymentType == 'Paid'
-                                        ? Colors.white
-                                        : (isDark
-                                            ? const Color(0xFF94A3B8)
-                                            : const Color(0xFF64748B))),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    'Made (Outward)',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: _paymentType == 'Paid'
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: _paymentType == 'Paid'
-                                          ? Colors.white
-                                          : (isDark
-                                              ? const Color(0xFF94A3B8)
-                                              : const Color(0xFF64748B)),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                borderRadius: 14,
+                selectedIndex: _paymentType == 'Received' ? 0 : 1,
+                activeFillColor: _paymentType == 'Received'
+                    ? ColorManager.dashboardGreen
+                    : Colors.redAccent,
+                onChanged: (idx) => setState(
+                    () => _paymentType = idx == 0 ? 'Received' : 'Paid'),
+                tabs: const [
+                  SegmentedTabItem(
+                    label: 'Received (Inward)',
+                    icon: Icons.arrow_downward_rounded,
+                  ),
+                  SegmentedTabItem(
+                    label: 'Made (Outward)',
+                    icon: Icons.arrow_upward_rounded,
+                  ),
+                ],
               ),
               const SizedBox(height: 16),
 
-              // Voucher Details Card
-              _buildCard(
-                title: 'Transaction Details',
-                isDark: isDark,
-                children: [
-                  GlobalInputField(
-                    label: _paymentType == 'Received' ? 'Customer / Payer Name *' : 'Vendor / Beneficiary Name *',
-                    hintText: 'Select or type party name',
-                    prefixIcon: Icons.person_outline_rounded,
-                    controller: _partyController,
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Party name required' : null,
-                  ),
-                  const SizedBox(height: 14),
-                  GlobalInputField(
-                    label: 'Amount (₹) *',
-                    hintText: '0.00',
-                    prefixIcon: Icons.currency_rupee_rounded,
-                    keyboardType: TextInputType.number,
-                    controller: _amountController,
-                    validator: (v) => v == null || v.trim().isEmpty ? 'Amount required' : null,
-                  ),
-                  const SizedBox(height: 14),
-                  GlobalSelectField(
-                    label: 'Payment Mode',
-                    hintText: 'Select Payment Mode',
-                    value: _paymentMode,
-                    items: _modes,
-                    prefixIcon: Icons.payments_outlined,
-                    onChanged: (val) => setState(() => _paymentMode = val),
-                  ),
-                  const SizedBox(height: 14),
-                  GlobalSelectField(
-                    label: _paymentType == 'Received' ? 'Deposit Into Bank A/C' : 'Paid From Bank A/C',
-                    hintText: 'Select Bank Account',
-                    value: _selectedAccount,
-                    items: _accounts,
-                    prefixIcon: Icons.account_balance_outlined,
-                    onChanged: (val) => setState(() => _selectedAccount = val),
-                  ),
-                  const SizedBox(height: 14),
-                  GlobalInputField(
-                    label: 'Transaction Ref / UTR / Cheque No.',
-                    hintText: 'e.g. UTR: HDFC2610249912',
-                    prefixIcon: Icons.receipt_long_rounded,
-                    controller: _refController,
-                  ),
-                ],
+              // Voucher Details Card with smooth slide+fade on type toggle
+              AnimatedTabContent(
+                tabIndex: _paymentType == 'Received' ? 0 : 1,
+                child: _buildCard(
+                  title: 'Transaction Details',
+                  isDark: isDark,
+                  children: [
+                    GlobalInputField(
+                      label: _paymentType == 'Received'
+                          ? 'Customer / Payer Name *'
+                          : 'Vendor / Beneficiary Name *',
+                      hintText: 'Select or type party name',
+                      prefixIcon: Icons.person_outline_rounded,
+                      controller: _partyController,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Party name required'
+                          : null,
+                    ),
+                    const SizedBox(height: 14),
+                    GlobalInputField(
+                      label: 'Amount (₹) *',
+                      hintText: '0.00',
+                      prefixIcon: Icons.currency_rupee_rounded,
+                      keyboardType: TextInputType.number,
+                      controller: _amountController,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? 'Amount required'
+                          : null,
+                    ),
+                    const SizedBox(height: 14),
+                    GlobalSelectField(
+                      label: 'Payment Mode',
+                      hintText: 'Select Payment Mode',
+                      value: _paymentMode,
+                      items: _modes,
+                      prefixIcon: Icons.payments_outlined,
+                      onChanged: (val) => setState(() => _paymentMode = val),
+                    ),
+                    const SizedBox(height: 14),
+                    GlobalSelectField(
+                      label: _paymentType == 'Received'
+                          ? 'Deposit Into Bank A/C'
+                          : 'Paid From Bank A/C',
+                      hintText: 'Select Bank Account',
+                      value: _selectedAccount,
+                      items: _accounts,
+                      prefixIcon: Icons.account_balance_outlined,
+                      onChanged: (val) =>
+                          setState(() => _selectedAccount = val),
+                    ),
+                    const SizedBox(height: 14),
+                    GlobalInputField(
+                      label: 'Transaction Ref / UTR / Cheque No.',
+                      hintText: 'e.g. UTR: HDFC2610249912',
+                      prefixIcon: Icons.receipt_long_rounded,
+                      controller: _refController,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

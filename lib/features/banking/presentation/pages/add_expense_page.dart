@@ -6,6 +6,7 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_switch_tile.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import '../../../../core/widgets/global_select_field.dart';
 
@@ -272,27 +273,33 @@ class _AddExpensePageState extends State<AddExpensePage> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         const Text('GST Taxable Expense', style: TextStyle(fontWeight: FontWeight.w600)),
-                        Switch(
+                        AppCompactSwitch(
                           value: _isGstTaxable,
-                          activeTrackColor: ColorManager.primaryGreen,
                           onChanged: (val) => setState(() => _isGstTaxable = val),
                         ),
                       ],
                     ),
-                    if (_isGstTaxable) ...[
-                      const Divider(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text('Eligible for Input Tax Credit (ITC)', style: TextStyle(fontWeight: FontWeight.w600)),
-                          Switch(
-                            value: _isItcEligible,
-                            activeTrackColor: ColorManager.primaryGreen,
-                            onChanged: (val) => setState(() => _isItcEligible = val),
-                          ),
-                        ],
-                      ),
-                    ],
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 220),
+                      curve: Curves.easeOutCubic,
+                      child: _isGstTaxable
+                          ? Column(
+                              children: [
+                                const Divider(height: 16),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    const Text('Eligible for Input Tax Credit (ITC)', style: TextStyle(fontWeight: FontWeight.w600)),
+                                    AppCompactSwitch(
+                                      value: _isItcEligible,
+                                      onChanged: (val) => setState(() => _isItcEligible = val),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            )
+                          : const SizedBox.shrink(),
+                    ),
                   ],
                 ),
               ),

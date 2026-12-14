@@ -9,6 +9,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
 import '../../../../core/widgets/animated_segmented_tabs.dart';
+import '../../../../core/widgets/animated_tab_content.dart';
 import '../../../../core/widgets/global_filter_bottom_sheet.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/module_summary_card.dart';
@@ -136,30 +137,38 @@ class ExpensesPage extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  if (isItemTab && expenseItems.isEmpty || !isItemTab && expenseCategories.isEmpty)
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: WebEmptyState(
-                        onResetFilters: query.isNotEmpty
-                            ? () => ref.read(expenseSearchQueryProvider.notifier).state = ''
-                            : null,
-                      ),
-                    )
-                  else
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 100),
-                      sliver: SliverList(
-                        delegate: SliverChildBuilderDelegate(
-                          (context, index) => AnimatedListItem(
-                            index: index,
-                            child: isItemTab
-                                ? ExpenseCard(expense: expenseItems[index])
-                                : ExpenseCategoryCard(category: expenseCategories[index]),
-                          ),
-                          childCount: isItemTab ? expenseItems.length : expenseCategories.length,
-                        ),
-                      ),
+                  SliverToBoxAdapter(
+                    child: AnimatedTabContent(
+                      tabIndex: selectedTab,
+                      child: (isItemTab && expenseItems.isEmpty ||
+                              !isItemTab && expenseCategories.isEmpty)
+                          ? Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 40),
+                              child: WebEmptyState(
+                                onResetFilters: query.isNotEmpty
+                                    ? () => ref
+                                        .read(expenseSearchQueryProvider.notifier)
+                                        .state = ''
+                                    : null,
+                              ),
+                            )
+                          : ListView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: const EdgeInsets.fromLTRB(16, 2, 16, 100),
+                              itemCount: isItemTab
+                                  ? expenseItems.length
+                                  : expenseCategories.length,
+                              itemBuilder: (context, index) => AnimatedListItem(
+                                index: index,
+                                child: isItemTab
+                                    ? ExpenseCard(expense: expenseItems[index])
+                                    : ExpenseCategoryCard(
+                                        category: expenseCategories[index]),
+                              ),
+                            ),
                     ),
+                  ),
                 ],
               ),
             ),
