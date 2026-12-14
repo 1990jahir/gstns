@@ -1,114 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/res/color_manager.dart';
+import '../../data/models/purchase_models.dart';
+import '../../domain/repositories/purchase_repository.dart';
 
-/// Presentation model representing a Vendor matching the GSTSOF web table columns:
-/// SL. No, Action, Vendor Name, GSTIN, Phone/Mobile, Email, State, Payable Balance, Status
-class VendorModel {
-  final int slNo;
-  final String vendorName;
-  final String tradeName;
-  final String gstin;
-  final String pan;
-  final String phone;
-  final String email;
-  final String state;
-  final String totalPayable;
-  final String status;
+export '../../data/models/purchase_models.dart';
+export 'debit_notes_provider.dart';
 
-  const VendorModel({
-    required this.slNo,
-    required this.vendorName,
-    required this.tradeName,
-    required this.gstin,
-    required this.pan,
-    required this.phone,
-    required this.email,
-    required this.state,
-    required this.totalPayable,
-    required this.status,
-  });
-}
-
-/// Presentation model representing a Purchase Bill matching the GSTSOF web table columns:
-/// SL. No, Action, Date, Bill No., Vendor Name, GSTIN, Taxable Value, Total Tax, Total Amount, ITC Status, Due Date
-class PurchaseBillModel {
-  final int slNo;
-  final String billNo;
-  final String vendor;
-  final String gstin;
-  final String date;
-  final String taxableValue;
-  final String totalTax;
-  final String amount;
-  final String itcStatus;
-  final Color itcColor;
-  final String status;
-  final String dueDate;
-
-  const PurchaseBillModel({
-    required this.slNo,
-    required this.billNo,
-    required this.vendor,
-    required this.gstin,
-    required this.date,
-    required this.taxableValue,
-    required this.totalTax,
-    required this.amount,
-    required this.itcStatus,
-    required this.itcColor,
-    required this.status,
-    required this.dueDate,
-  });
-}
-
-class IncomingInvoiceModel {
-  final String supplier;
-  final String gstin;
-  final String invoiceNo;
-  final String invoiceDate;
-  final String amount;
-  final String itcAvailable;
-  final String syncStatus;
-  final Color syncColor;
-
-  const IncomingInvoiceModel({
-    required this.supplier,
-    required this.gstin,
-    required this.invoiceNo,
-    required this.invoiceDate,
-    required this.amount,
-    required this.itcAvailable,
-    required this.syncStatus,
-    required this.syncColor,
-  });
-}
-
-/// Presentation model representing a Debit Note matching the GSTSOF web table columns:
-/// SL. No, Action, Date, Debit Note No., Original Bill No., Vendor Name, Reason, Debit Amount, Status
-class DebitNoteModel {
-  final int slNo;
-  final String debitNoteNo;
-  final String vendor;
-  final String billRef;
-  final String date;
-  final String reason;
-  final String amount;
-  final String status;
-  final Color statusColor;
-
-  const DebitNoteModel({
-    required this.slNo,
-    required this.debitNoteNo,
-    required this.vendor,
-    required this.billRef,
-    required this.date,
-    required this.reason,
-    required this.amount,
-    required this.status,
-    required this.statusColor,
-  });
-}
+final purchaseRepositoryProvider = Provider((ref) => PurchaseRepository());
 
 final vendorsListProvider = Provider<List<VendorModel>>((ref) {
   return const [
@@ -176,76 +75,166 @@ final filteredVendorsProvider = Provider<List<VendorModel>>((ref) {
   }).toList();
 });
 
-final purchaseBillsListProvider = Provider<List<PurchaseBillModel>>((ref) {
-  return const [
-    PurchaseBillModel(
-      slNo: 1,
-      billNo: 'PB-2026-104',
-      vendor: 'Tata Steel Downstream Products',
-      gstin: '27AAACT2727Q1ZW',
-      date: '22/10/2026',
-      taxableValue: '₹ 2,71,186.44',
-      totalTax: '₹ 48,813.56',
-      amount: '₹ 3,20,000.00',
-      itcStatus: 'Eligible ITC',
-      itcColor: ColorManager.primaryGreen,
-      status: 'Unpaid',
-      dueDate: '05/11/2026',
-    ),
-    PurchaseBillModel(
-      slNo: 2,
-      billNo: 'PB-2026-098',
-      vendor: 'Schneider Electric India',
-      gstin: '29AAACS4412E1ZZ',
-      date: '17/10/2026',
-      taxableValue: '₹ 72,033.90',
-      totalTax: '₹ 12,966.10',
-      amount: '₹ 85,000.00',
-      itcStatus: 'Eligible ITC',
-      itcColor: ColorManager.primaryGreen,
-      status: 'Paid',
-      dueDate: '31/10/2026',
-    ),
-    PurchaseBillModel(
-      slNo: 3,
-      billNo: 'PB-2026-085',
-      vendor: 'Office Utilities Depot',
-      gstin: '19AAACD5544B1Z5',
-      date: '10/10/2026',
-      taxableValue: '₹ 12,033.90',
-      totalTax: '₹ 2,166.10',
-      amount: '₹ 14,200.00',
-      itcStatus: 'Ineligible ITC',
-      itcColor: Colors.grey,
-      status: 'Paid',
-      dueDate: '24/10/2026',
-    ),
-  ];
+class PurchaseBillsNotifier extends StateNotifier<List<PurchaseBillModel>> {
+  PurchaseBillsNotifier()
+      : super(
+          const [
+            PurchaseBillModel(
+              slNo: 1,
+              billNo: 'URP/2026-27/4',
+              vendor: 'MR SARKAR',
+              gstin: 'URP',
+              date: '10/11/2026',
+              ewbNo: 'N/A',
+              taxableValue: '₹ 20,400.00',
+              totalTax: '₹ 0.00',
+              amount: '₹ 20,400.00',
+              itcStatus: 'Unregistered',
+              itcColor: Colors.grey,
+              status: 'Active',
+              dueDate: '25/11/2026',
+            ),
+            PurchaseBillModel(
+              slNo: 2,
+              billNo: 'URP/2026-27/2',
+              vendor: 'DEBNATH COMPANY',
+              gstin: 'URP',
+              date: '03/11/2026',
+              ewbNo: 'N/A',
+              taxableValue: '₹ 24,026.40',
+              totalTax: '₹ 0.00',
+              amount: '₹ 24,026.40',
+              itcStatus: 'Unregistered',
+              itcColor: Colors.grey,
+              status: 'Active',
+              dueDate: '18/11/2026',
+            ),
+            PurchaseBillModel(
+              slNo: 3,
+              billNo: 'VINV/2026/0109',
+              vendor: 'MUMBAI COMPONENTS',
+              gstin: '27ZZVTS1333J1ZV',
+              date: '03/06/2026',
+              ewbNo: 'N/A',
+              taxableValue: '₹ 2,21,060.00',
+              totalTax: '₹ 39,790.80',
+              amount: '₹ 2,60,850.80',
+              itcStatus: 'Eligible ITC',
+              itcColor: ColorManager.dashboardGreen,
+              status: 'Active',
+              dueDate: '18/06/2026',
+            ),
+            PurchaseBillModel(
+              slNo: 4,
+              billNo: 'VINV/2026/0106',
+              vendor: 'CHENNAI PACKAGING',
+              gstin: '33ZZVTS1222G1ZD',
+              date: '16/05/2026',
+              ewbNo: 'N/A',
+              taxableValue: '₹ 3,96,620.00',
+              totalTax: '₹ 71,391.60',
+              amount: '₹ 4,68,011.60',
+              itcStatus: 'Cancelled Return',
+              itcColor: Colors.orange,
+              status: 'Cancelled',
+              dueDate: '31/05/2026',
+            ),
+          ],
+        );
+
+  void setStatus(String billNo, String newStatus) {
+    state = [
+      for (final b in state)
+        if (b.billNo == billNo) b.copyWith(status: newStatus) else b,
+    ];
+  }
+
+  void setBulkStatus(Set<String> billNos, String newStatus) {
+    state = [
+      for (final b in state)
+        if (billNos.contains(b.billNo)) b.copyWith(status: newStatus) else b,
+    ];
+  }
+
+  Future<void> refresh() async {
+    await Future.delayed(const Duration(milliseconds: 450));
+  }
+}
+
+final purchaseBillsListProvider =
+    StateNotifierProvider<PurchaseBillsNotifier, List<PurchaseBillModel>>(
+        (ref) {
+  return PurchaseBillsNotifier();
 });
 
 // Search & Filter Providers for Purchase Bills
 final purchaseEntriesPerPageProvider = StateProvider<int>((ref) => 50);
 final purchaseStartDateProvider = StateProvider<String>((ref) => '');
 final purchaseEndDateProvider = StateProvider<String>((ref) => '');
-final purchaseSearchByProvider = StateProvider<String>((ref) => 'Bill No.');
+final purchaseSearchByProvider = StateProvider<String>((ref) => 'Invoice No.');
 final purchaseSearchQueryProvider = StateProvider<String>((ref) => '');
+final purchaseStatusFilterProvider = StateProvider<String>((ref) => 'All');
+final purchaseSelectedIdsProvider = StateProvider<Set<String>>((ref) => {});
+
+class PurchaseBillCounts {
+  final int all;
+  final int active;
+  final int cancelled;
+  final int deleted;
+
+  const PurchaseBillCounts({
+    required this.all,
+    required this.active,
+    required this.cancelled,
+    required this.deleted,
+  });
+}
+
+final purchaseBillCountsProvider = Provider<PurchaseBillCounts>((ref) {
+  final bills = ref.watch(purchaseBillsListProvider);
+  var active = 0;
+  var cancelled = 0;
+  var deleted = 0;
+  for (final b in bills) {
+    if (b.status == 'Active') active++;
+    if (b.status == 'Cancelled') cancelled++;
+    if (b.status == 'Deleted') deleted++;
+  }
+  return PurchaseBillCounts(
+    all: bills.length,
+    active: active,
+    cancelled: cancelled,
+    deleted: deleted,
+  );
+});
 
 final filteredPurchaseBillsProvider = Provider<List<PurchaseBillModel>>((ref) {
   final bills = ref.watch(purchaseBillsListProvider);
   final query = ref.watch(purchaseSearchQueryProvider).trim().toLowerCase();
   final searchBy = ref.watch(purchaseSearchByProvider);
+  final statusFilter = ref.watch(purchaseStatusFilterProvider);
+  final limit = ref.watch(purchaseEntriesPerPageProvider);
 
-  if (query.isEmpty) return bills;
+  var list = bills;
+  if (statusFilter != 'All') {
+    list = list.where((b) => b.status == statusFilter).toList();
+  }
 
-  return bills.where((b) {
-    if (searchBy == 'Vendor Name') {
-      return b.vendor.toLowerCase().contains(query);
-    } else if (searchBy == 'GSTIN') {
-      return b.gstin.toLowerCase().contains(query);
-    } else {
-      return b.billNo.toLowerCase().contains(query);
-    }
-  }).toList();
+  if (query.isNotEmpty) {
+    list = list.where((b) {
+      if (searchBy == 'Company Name' || searchBy == 'Vendor Name') {
+        return b.vendor.toLowerCase().contains(query);
+      } else if (searchBy == 'Vendor GSTIN' || searchBy == 'GSTIN') {
+        return b.gstin.toLowerCase().contains(query);
+      } else if (searchBy == 'EWB No.') {
+        return b.ewbNo.toLowerCase().contains(query);
+      } else {
+        return b.billNo.toLowerCase().contains(query);
+      }
+    }).toList();
+  }
+
+  return list.take(limit).toList();
 });
 
 final incomingInvoicesListProvider = Provider<List<IncomingInvoiceModel>>((ref) {
@@ -273,43 +262,4 @@ final incomingInvoicesListProvider = Provider<List<IncomingInvoiceModel>>((ref) 
   ];
 });
 
-final debitNotesListProvider = Provider<List<DebitNoteModel>>((ref) {
-  return const [
-    DebitNoteModel(
-      slNo: 1,
-      debitNoteNo: 'DN-2026-001',
-      vendor: 'Tata Steel Downstream Products',
-      billRef: 'PB-2026-104',
-      date: '24/10/2026',
-      reason: 'Quality Rejection / Substandard Material',
-      amount: '₹ 45,000.00',
-      status: 'Accepted',
-      statusColor: ColorManager.primaryGreen,
-    ),
-  ];
-});
-
-// Search & Filter Providers for Debit Notes
-final debitNoteEntriesPerPageProvider = StateProvider<int>((ref) => 50);
-final debitNoteStartDateProvider = StateProvider<String>((ref) => '');
-final debitNoteEndDateProvider = StateProvider<String>((ref) => '');
-final debitNoteSearchByProvider = StateProvider<String>((ref) => 'Debit Note No.');
-final debitNoteSearchQueryProvider = StateProvider<String>((ref) => '');
-
-final filteredDebitNotesProvider = Provider<List<DebitNoteModel>>((ref) {
-  final notes = ref.watch(debitNotesListProvider);
-  final query = ref.watch(debitNoteSearchQueryProvider).trim().toLowerCase();
-  final searchBy = ref.watch(debitNoteSearchByProvider);
-
-  if (query.isEmpty) return notes;
-
-  return notes.where((n) {
-    if (searchBy == 'Vendor Name') {
-      return n.vendor.toLowerCase().contains(query);
-    } else if (searchBy == 'Bill Ref') {
-      return n.billRef.toLowerCase().contains(query);
-    } else {
-      return n.debitNoteNo.toLowerCase().contains(query);
-    }
-  }).toList();
-});
+// Debit Notes providers are modularized in debit_notes_provider.dart (exported above).

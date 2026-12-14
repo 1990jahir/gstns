@@ -5,6 +5,7 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
 
 /// Modern Add Vendor / Supplier Page with GSTIN auto-fill.
@@ -84,6 +85,10 @@ class _AddVendorPageState extends State<AddVendorPage> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.addVendor,
           style: getBoldStyle(

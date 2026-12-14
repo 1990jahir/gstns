@@ -5,7 +5,9 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
+import '../../../../core/widgets/global_select_field.dart';
 
 /// Modern Create Purchase Bill / Inward Invoice Page matching website fields.
 class CreatePurchaseBillPage extends StatefulWidget {
@@ -80,6 +82,10 @@ class _CreatePurchaseBillPageState extends State<CreatePurchaseBillPage> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.createPurchaseBill,
           style: getBoldStyle(
@@ -133,40 +139,13 @@ class _CreatePurchaseBillPageState extends State<CreatePurchaseBillPage> {
             padding: const EdgeInsets.all(16),
             children: [
               // Vendor Selection
-              Text(
-                'Vendor / Supplier *',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _selectedVendor,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _vendors.map((v) => DropdownMenuItem(value: v, child: Text(v))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _selectedVendor = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: 'Vendor / Supplier *',
+                hintText: 'Select Vendor / Supplier',
+                value: _selectedVendor,
+                items: _vendors,
+                prefixIcon: Icons.storefront_outlined,
+                onChanged: (val) => setState(() => _selectedVendor = val),
               ),
               const SizedBox(height: 16),
 
@@ -200,47 +179,16 @@ class _CreatePurchaseBillPageState extends State<CreatePurchaseBillPage> {
 
               // Place of Supply & Due Date
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Place of Supply *',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                            ),
-                          ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              value: _placeOfSupply,
-                              isExpanded: true,
-                              dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                              style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: isDark ? Colors.white : const Color(0xFF0F172A),
-                              ),
-                              items: _states.map((s) => DropdownMenuItem(value: s, child: Text(s))).toList(),
-                              onChanged: (val) {
-                                if (val != null) setState(() => _placeOfSupply = val);
-                              },
-                            ),
-                          ),
-                        ),
-                      ],
+                    child: GlobalSelectField(
+                      label: 'Place of Supply *',
+                      hintText: 'Select Place of Supply',
+                      value: _placeOfSupply,
+                      items: _states,
+                      prefixIcon: Icons.location_on_outlined,
+                      onChanged: (val) => setState(() => _placeOfSupply = val),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -271,6 +219,7 @@ class _CreatePurchaseBillPageState extends State<CreatePurchaseBillPage> {
 
               // Taxable Amount & GST Slab
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
                     child: GlobalInputField(
@@ -287,45 +236,13 @@ class _CreatePurchaseBillPageState extends State<CreatePurchaseBillPage> {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'GST Tax Slab *',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                            ),
-                          ),
-                          child: DropdownButtonHideUnderline(
-                            child: DropdownButton<String>(
-                              value: _taxRate,
-                              isExpanded: true,
-                              dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: isDark ? Colors.white : const Color(0xFF0F172A),
-                              ),
-                              items: _taxRates.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
-                              onChanged: (val) {
-                                if (val != null) setState(() => _taxRate = val);
-                              },
-                            ),
-                          ),
-                        ),
-                      ],
+                    child: GlobalSelectField(
+                      label: 'GST Tax Slab *',
+                      hintText: 'Select Slab',
+                      value: _taxRate,
+                      items: _taxRates,
+                      prefixIcon: Icons.percent_rounded,
+                      onChanged: (val) => setState(() => _taxRate = val),
                     ),
                   ),
                 ],
@@ -333,40 +250,13 @@ class _CreatePurchaseBillPageState extends State<CreatePurchaseBillPage> {
               const SizedBox(height: 16),
 
               // ITC Classification
-              Text(
-                StringManager.itcClassification,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _itcEligibility,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _itcClassifications.map((i) => DropdownMenuItem(value: i, child: Text(i))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _itcEligibility = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: StringManager.itcClassification,
+                hintText: 'Select ITC Classification',
+                value: _itcEligibility,
+                items: _itcClassifications,
+                prefixIcon: Icons.verified_outlined,
+                onChanged: (val) => setState(() => _itcEligibility = val),
               ),
               const SizedBox(height: 16),
 
