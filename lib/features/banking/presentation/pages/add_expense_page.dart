@@ -5,7 +5,9 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
+import '../../../../core/widgets/global_select_field.dart';
 
 /// Modern Add Expense Voucher Page matching website fields.
 class AddExpensePage extends StatefulWidget {
@@ -84,6 +86,10 @@ class _AddExpensePageState extends State<AddExpensePage> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.addExpense,
           style: getBoldStyle(
@@ -137,40 +143,13 @@ class _AddExpensePageState extends State<AddExpensePage> {
             padding: const EdgeInsets.all(16),
             children: [
               // Expense Category
-              Text(
-                StringManager.expenseCategory,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _category,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _category = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: StringManager.expenseCategory,
+                hintText: 'Select Expense Category',
+                value: _category,
+                items: _categories,
+                prefixIcon: Icons.category_outlined,
+                onChanged: (val) => setState(() => _category = val),
               ),
               const SizedBox(height: 16),
 
@@ -245,79 +224,25 @@ class _AddExpensePageState extends State<AddExpensePage> {
               const SizedBox(height: 16),
 
               // Payment Mode
-              Text(
-                'Paid Through / Mode *',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _paymentMode,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _paymentModes.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _paymentMode = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: 'Paid Through / Mode *',
+                hintText: 'Select Payment Mode',
+                value: _paymentMode,
+                items: _paymentModes,
+                prefixIcon: Icons.payments_outlined,
+                onChanged: (val) => setState(() => _paymentMode = val),
               ),
               const SizedBox(height: 16),
 
               // Bank Account Selector (if bank selected)
               if (_paymentMode == 'Bank Account') ...[
-                Text(
-                  'Select Bank Account *',
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                    ),
-                  ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<String>(
-                      value: _selectedAccount,
-                      isExpanded: true,
-                      dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                        color: isDark ? Colors.white : const Color(0xFF0F172A),
-                      ),
-                      items: _bankAccounts.map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
-                      onChanged: (val) {
-                        if (val != null) setState(() => _selectedAccount = val);
-                      },
-                    ),
-                  ),
+                GlobalSelectField(
+                  label: 'Bank Account *',
+                  hintText: 'Select Bank Account',
+                  value: _selectedAccount,
+                  items: _bankAccounts,
+                  prefixIcon: Icons.account_balance_outlined,
+                  onChanged: (val) => setState(() => _selectedAccount = val),
                 ),
                 const SizedBox(height: 16),
               ],

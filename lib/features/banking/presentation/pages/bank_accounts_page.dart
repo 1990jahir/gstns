@@ -7,17 +7,15 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/module_page_header.dart';
+import '../../../../core/widgets/module_summary_card.dart';
 import '../../../../core/widgets/web_empty_state.dart';
-import '../../../../core/widgets/web_refresh_button.dart';
-import '../../../../core/widgets/web_section_banner.dart';
 import '../providers/banking_provider.dart';
 import '../widgets/bank_account_card.dart';
 
-/// Modern Bank Accounts Overview Page matching the GSTSOF web portal design:
-/// - Screen title: Bank Accounts
-/// - Top right: Refresh button (Blue pill with sync icon)
-/// - Section Banner: Green box icon, "Bank Accounts", subtitle, action button: "+ Add Bank Account"
-/// - Cards showing linked treasury accounts and active balances
+/// Dashboard-inspired Bank Accounts Overview Page with Forest Green header,
+/// overlapping liquidity KPI card, staggered animated account cards, and FAB.
 class BankAccountsPage extends ConsumerWidget {
   const BankAccountsPage({super.key});
 
@@ -27,93 +25,86 @@ class BankAccountsPage extends ConsumerWidget {
     final accounts = ref.watch(bankAccountsProvider);
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
-      appBar: AppBar(
-        title: Text(
-          StringManager.bankAccounts,
-          style: getBoldStyle(
-            fontSize: FontManager.s18,
-            color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
-          ),
+      backgroundColor: isDark
+          ? ColorManager.darkBackgroundApp
+          : const Color(0xFFF4F6F8),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'fab_bank_accounts',
+        onPressed: () => context.push(AppRouter.addBankAccount),
+        backgroundColor: ColorManager.primaryGreen,
+        icon: const Icon(Icons.add_card_rounded, color: Colors.white),
+        label: Text(
+          StringManager.addBankAccount,
+          style: getBoldStyle(fontSize: FontManager.s14, color: Colors.white),
         ),
-        backgroundColor: isDark ? ColorManager.darkCard : Colors.white,
-        elevation: 0,
-        actions: [
-          WebRefreshButton(
-            onRefresh: () => context.showSnackBar('Refreshing treasury accounts...'),
+      ),
+      body: Column(
+        children: [
+          ModulePageHeader(
+            title: StringManager.bankAccounts,
+            subtitle:
+                '${accounts.length} Active Treasury Accounts • Reconciled',
+            bottomPadding: 14,
+            onRefreshTap: () =>
+                context.showSnackBar('Refreshing treasury accounts...'),
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              color: ColorManager.primaryGreen,
+              onRefresh: () async {
+                await Future.delayed(const Duration(milliseconds: 500));
+                if (!context.mounted) return;
+                context.showSnackBar('Treasury balances synced');
+              },
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
+                      child: ModuleSummaryCard(
+                        label: 'Combined Bank Liquidity',
+                        heroValue: '₹ 60,54,545.00',
+                        heroSuffix: '${accounts.length} accounts active',
+                        badgeText: 'Live Treasury',
+                        leftTitle: 'Current / Escrow',
+                        leftValue: '₹ 43,74,295.00',
+                        leftColor: ColorManager.primaryGreen,
+                        leftRatio: 0.72,
+                        rightTitle: 'OD Credit Facility',
+                        rightValue: '₹ 16,80,250.00',
+                        rightColor: Colors.blue,
+                        rightRatio: 0.28,
+                      ),
+                    ),
+                  ),
+                  if (accounts.isEmpty)
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: WebEmptyState(),
+                    )
+                  else
+                    SliverPadding(
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 100),
+                      sliver: SliverList(
+                        delegate: SliverChildBuilderDelegate(
+                          (context, index) => AnimatedListItem(
+                            index: index,
+                            child: AnimatedPressScale(
+                              child: BankAccountCard(account: accounts[index]),
+                            ),
+                          ),
+                          childCount: accounts.length,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
         ],
-      ),
-      body: SafeArea(
-        top: false,
-        bottom: true,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
-          children: [
-            WebSectionBanner(
-              icon: Icons.account_balance_rounded,
-              title: StringManager.bankAccounts,
-              subtitle: StringManager.bankAccountsSubtitle,
-              actionLabel: StringManager.addBankAccount,
-              onActionPressed: () => context.push(AppRouter.addBankAccount),
-            ),
-            const SizedBox(height: 8),
-
-            // Combined Liquidity Card
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: ColorManager.primaryGreen.withValues(alpha: isDark ? 0.25 : 0.08),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Combined Bank Liquidity',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '₹ 60,54,545.00',
-                    style: TextStyle(
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                      fontFamily: 'Inter',
-                      letterSpacing: -0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${accounts.length} Accounts Active & Reconciled',
-                    style: const TextStyle(fontSize: 12, color: ColorManager.primaryGreen, fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            if (accounts.isEmpty)
-              const WebEmptyState()
-            else
-              ...accounts.map((acc) => BankAccountCard(account: acc)),
-          ],
-        ),
       ),
     );
   }

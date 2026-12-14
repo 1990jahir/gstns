@@ -5,7 +5,9 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
+import '../../../../core/widgets/global_select_field.dart';
 
 /// Modern Add / Link Bank Account Page matching website fields.
 class AddBankAccountPage extends StatefulWidget {
@@ -76,6 +78,10 @@ class _AddBankAccountPageState extends State<AddBankAccountPage> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.addBankAccount,
           style: getBoldStyle(
@@ -141,79 +147,25 @@ class _AddBankAccountPageState extends State<AddBankAccountPage> {
               ),
               const SizedBox(height: 16),
 
-              // Bank Name Dropdown
-              Text(
-                StringManager.bankNameLabel,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _bankName,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _banks.map((b) => DropdownMenuItem(value: b, child: Text(b))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _bankName = val);
-                    },
-                  ),
-                ),
+              // Bank Name Selector
+              GlobalSelectField(
+                label: StringManager.bankNameLabel,
+                hintText: 'Select Bank Name',
+                value: _bankName,
+                items: _banks,
+                prefixIcon: Icons.account_balance_outlined,
+                onChanged: (val) => setState(() => _bankName = val),
               ),
               const SizedBox(height: 16),
 
-              // Account Type
-              Text(
-                StringManager.accountTypeLabel,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _accountType,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _accountTypes.map((t) => DropdownMenuItem(value: t, child: Text(t))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _accountType = val);
-                    },
-                  ),
-                ),
+              // Account Type Selector
+              GlobalSelectField(
+                label: StringManager.accountTypeLabel,
+                hintText: 'Select Account Type',
+                value: _accountType,
+                items: _accountTypes,
+                prefixIcon: Icons.account_tree_outlined,
+                onChanged: (val) => setState(() => _accountType = val),
               ),
               const SizedBox(height: 16),
 

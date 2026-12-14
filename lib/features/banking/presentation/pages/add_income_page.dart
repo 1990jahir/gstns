@@ -5,7 +5,9 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
+import '../../../../core/widgets/global_select_field.dart';
 
 /// Modern Add Income Voucher Page matching website fields.
 class AddIncomePage extends StatefulWidget {
@@ -77,6 +79,10 @@ class _AddIncomePageState extends State<AddIncomePage> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.addIncome,
           style: getBoldStyle(
@@ -130,40 +136,13 @@ class _AddIncomePageState extends State<AddIncomePage> {
             padding: const EdgeInsets.all(16),
             children: [
               // Income Category
-              Text(
-                StringManager.incomeCategory,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _category,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _categories.map((c) => DropdownMenuItem(value: c, child: Text(c))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _category = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: StringManager.incomeCategory,
+                hintText: 'Select Income Category',
+                value: _category,
+                items: _categories,
+                prefixIcon: Icons.category_outlined,
+                onChanged: (val) => setState(() => _category = val),
               ),
               const SizedBox(height: 16),
 
@@ -210,78 +189,24 @@ class _AddIncomePageState extends State<AddIncomePage> {
               const SizedBox(height: 16),
 
               // Deposit To Account
-              Text(
-                'Deposit Into Account *',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _depositAccount,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _accounts.map((a) => DropdownMenuItem(value: a, child: Text(a))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _depositAccount = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: 'Deposit Into Account *',
+                hintText: 'Select Deposit Account',
+                value: _depositAccount,
+                items: _accounts,
+                prefixIcon: Icons.account_balance_outlined,
+                onChanged: (val) => setState(() => _depositAccount = val),
               ),
               const SizedBox(height: 16),
 
               // Payment Mode
-              Text(
-                'Receipt Mode *',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF475569),
-                ),
-              ),
-              const SizedBox(height: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF1E293B) : Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: isDark ? const Color(0xFF334155) : const Color(0xFFE2E8F0),
-                  ),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: _paymentMode,
-                    isExpanded: true,
-                    dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: isDark ? Colors.white : const Color(0xFF0F172A),
-                    ),
-                    items: _paymentModes.map((m) => DropdownMenuItem(value: m, child: Text(m))).toList(),
-                    onChanged: (val) {
-                      if (val != null) setState(() => _paymentMode = val);
-                    },
-                  ),
-                ),
+              GlobalSelectField(
+                label: 'Receipt Mode *',
+                hintText: 'Select Receipt Mode',
+                value: _paymentMode,
+                items: _paymentModes,
+                prefixIcon: Icons.payments_outlined,
+                onChanged: (val) => setState(() => _paymentMode = val),
               ),
               const SizedBox(height: 16),
 

@@ -5,7 +5,9 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
+import '../../../../core/widgets/global_select_field.dart';
 
 /// Modern Record Payment Voucher Page.
 class RecordPaymentPage extends StatefulWidget {
@@ -58,6 +60,10 @@ class _RecordPaymentPageState extends State<RecordPaymentPage> {
     return Scaffold(
       backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
       appBar: AppBar(
+        automaticallyImplyLeading: false,
+        leadingWidth: 62,
+        titleSpacing: 0,
+        leading: AppBackButton.appBarLeading(context, onTap: () => context.pop()),
         title: Text(
           StringManager.recordPayment,
           style: getBoldStyle(
@@ -126,9 +132,10 @@ class _RecordPaymentPageState extends State<RecordPaymentPage> {
                         onTap: () => setState(() => _paymentType = 'Received'),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
                           decoration: BoxDecoration(
                             color: _paymentType == 'Received'
-                                ? (_paymentType == 'Received' ? ColorManager.primaryGreen : Colors.white)
+                                ? ColorManager.dashboardGreen
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(10),
                           ),
@@ -136,14 +143,30 @@ class _RecordPaymentPageState extends State<RecordPaymentPage> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.arrow_downward_rounded, size: 16, color: _paymentType == 'Received' ? Colors.white : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B))),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Payment Received (Inward)',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: _paymentType == 'Received' ? FontWeight.w700 : FontWeight.w500,
-                                    color: _paymentType == 'Received' ? Colors.white : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                                Icon(Icons.arrow_downward_rounded,
+                                    size: 15,
+                                    color: _paymentType == 'Received'
+                                        ? Colors.white
+                                        : (isDark
+                                            ? const Color(0xFF94A3B8)
+                                            : const Color(0xFF64748B))),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Received (Inward)',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: _paymentType == 'Received'
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: _paymentType == 'Received'
+                                          ? Colors.white
+                                          : (isDark
+                                              ? const Color(0xFF94A3B8)
+                                              : const Color(0xFF64748B)),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -157,6 +180,7 @@ class _RecordPaymentPageState extends State<RecordPaymentPage> {
                         onTap: () => setState(() => _paymentType = 'Paid'),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
                           decoration: BoxDecoration(
                             color: _paymentType == 'Paid'
                                 ? Colors.redAccent
@@ -167,14 +191,30 @@ class _RecordPaymentPageState extends State<RecordPaymentPage> {
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Icon(Icons.arrow_upward_rounded, size: 16, color: _paymentType == 'Paid' ? Colors.white : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B))),
-                                const SizedBox(width: 6),
-                                Text(
-                                  'Payment Made (Outward)',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: _paymentType == 'Paid' ? FontWeight.w700 : FontWeight.w500,
-                                    color: _paymentType == 'Paid' ? Colors.white : (isDark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                                Icon(Icons.arrow_upward_rounded,
+                                    size: 15,
+                                    color: _paymentType == 'Paid'
+                                        ? Colors.white
+                                        : (isDark
+                                            ? const Color(0xFF94A3B8)
+                                            : const Color(0xFF64748B))),
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: Text(
+                                    'Made (Outward)',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: _paymentType == 'Paid'
+                                          ? FontWeight.w700
+                                          : FontWeight.w500,
+                                      color: _paymentType == 'Paid'
+                                          ? Colors.white
+                                          : (isDark
+                                              ? const Color(0xFF94A3B8)
+                                              : const Color(0xFF64748B)),
+                                    ),
                                   ),
                                 ),
                               ],
@@ -210,20 +250,22 @@ class _RecordPaymentPageState extends State<RecordPaymentPage> {
                     validator: (v) => v == null || v.trim().isEmpty ? 'Amount required' : null,
                   ),
                   const SizedBox(height: 14),
-                  _buildDropdown(
+                  GlobalSelectField(
                     label: 'Payment Mode',
+                    hintText: 'Select Payment Mode',
                     value: _paymentMode,
                     items: _modes,
-                    onChanged: (val) => setState(() => _paymentMode = val!),
-                    isDark: isDark,
+                    prefixIcon: Icons.payments_outlined,
+                    onChanged: (val) => setState(() => _paymentMode = val),
                   ),
                   const SizedBox(height: 14),
-                  _buildDropdown(
+                  GlobalSelectField(
                     label: _paymentType == 'Received' ? 'Deposit Into Bank A/C' : 'Paid From Bank A/C',
+                    hintText: 'Select Bank Account',
                     value: _selectedAccount,
                     items: _accounts,
-                    onChanged: (val) => setState(() => _selectedAccount = val!),
-                    isDark: isDark,
+                    prefixIcon: Icons.account_balance_outlined,
+                    onChanged: (val) => setState(() => _selectedAccount = val),
                   ),
                   const SizedBox(height: 14),
                   GlobalInputField(
@@ -271,48 +313,6 @@ class _RecordPaymentPageState extends State<RecordPaymentPage> {
           ...children,
         ],
       ),
-    );
-  }
-
-  Widget _buildDropdown({
-    required String label,
-    required String value,
-    required List<String> items,
-    required ValueChanged<String?> onChanged,
-    required bool isDark,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: isDark ? Colors.white70 : const Color(0xFF374151),
-          ),
-        ),
-        const SizedBox(height: 6),
-        Container(
-          height: 48,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: isDark ? const Color(0xFF0F172A) : const Color(0xFFF9FAFB),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: isDark ? const Color(0xFF334155) : const Color(0xFFE5E7EB)),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: value,
-              isExpanded: true,
-              dropdownColor: isDark ? const Color(0xFF1E293B) : Colors.white,
-              icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 20),
-              items: items.map((e) => DropdownMenuItem(value: e, child: Text(e, style: const TextStyle(fontSize: 13)))).toList(),
-              onChanged: onChanged,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
