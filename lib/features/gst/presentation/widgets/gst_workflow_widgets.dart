@@ -661,7 +661,7 @@ class GstEntriesToolbar extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Row 1: Show 20 / 50 / 100 Entries
+        // Row 1: Show 20 / 50 / 100 Entries (with smooth sliding indicator pill)
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
@@ -689,40 +689,70 @@ class GstEntriesToolbar extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 4),
-              ...[20, 50, 100].map((val) {
-                final active = entriesLimit == val;
-                return Expanded(
-                  child: InkWell(
-                    onTap: () => onLimitChanged(val),
-                    borderRadius: BorderRadius.circular(8),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 160),
-                      padding: const EdgeInsets.symmetric(vertical: 7),
-                      decoration: BoxDecoration(
-                        color: active
-                            ? ColorManager.dashboardGreen.withValues(alpha: 0.14)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        '$val Entries',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                          color: active
-                              ? ColorManager.dashboardGreenDark
-                              : (isDark
-                                  ? const Color(0xFF94A3B8)
-                                  : const Color(0xFF475569)),
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                    ),
+              const SizedBox(width: 6),
+              Expanded(
+                child: SizedBox(
+                  height: 32,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      const options = [20, 50, 100];
+                      final selectedIdx = options
+                          .indexOf(entriesLimit)
+                          .clamp(0, options.length - 1);
+                      final slotW = constraints.maxWidth / options.length;
+                      return Stack(
+                        children: [
+                          AnimatedPositioned(
+                            duration: const Duration(milliseconds: 220),
+                            curve: Curves.easeOutCubic,
+                            left: slotW * selectedIdx,
+                            top: 0,
+                            bottom: 0,
+                            width: slotW,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: ColorManager.dashboardGreen
+                                    .withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                            ),
+                          ),
+                          Row(
+                            children: options.map((val) {
+                              final active = entriesLimit == val;
+                              return Expanded(
+                                child: GestureDetector(
+                                  onTap: () => onLimitChanged(val),
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Center(
+                                    child: AnimatedDefaultTextStyle(
+                                      duration:
+                                          const Duration(milliseconds: 180),
+                                      style: TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: active
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                        color: active
+                                            ? ColorManager.dashboardGreenDark
+                                            : (isDark
+                                                ? const Color(0xFF94A3B8)
+                                                : const Color(0xFF475569)),
+                                        fontFamily: 'Inter',
+                                      ),
+                                      child: Text('$val Entries'),
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ],
+                      );
+                    },
                   ),
-                );
-              }),
+                ),
+              ),
             ],
           ),
         ),

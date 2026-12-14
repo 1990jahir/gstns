@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/animated_tab_content.dart';
 import '../../../../core/widgets/invoice_row_action_sheet.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/web_empty_state.dart';
@@ -252,9 +253,18 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
-                  if (state.selectedStep == 0) ..._buildSupplierDataSlivers(context, state, notifier, shortCode, hyphenCode),
-                  if (state.selectedStep == 1) ..._buildPurchaseDataSlivers(context, state, notifier),
-                  if (state.selectedStep == 2) ..._buildReconcileSlivers(context, state, notifier, hyphenCode),
+                  SliverToBoxAdapter(
+                    child: AnimatedTabContent(
+                      tabIndex: state.selectedStep,
+                      child: switch (state.selectedStep) {
+                        0 => _buildSupplierStepBody(
+                            context, state, notifier, shortCode, hyphenCode),
+                        1 => _buildPurchaseStepBody(context, state, notifier),
+                        _ => _buildReconcileStepBody(
+                            context, state, notifier, hyphenCode),
+                      },
+                    ),
+                  ),
 
                   const SliverToBoxAdapter(child: SizedBox(height: 28)),
                 ],
@@ -266,7 +276,7 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
     );
   }
 
-  List<Widget> _buildSupplierDataSlivers(
+  Widget _buildSupplierStepBody(
     BuildContext context,
     Gstr2a2bState state,
     Gstr2a2bNotifier notifier,
@@ -277,9 +287,10 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
     final allSelected =
         docs.isNotEmpty && docs.every((d) => state.selectedIds.contains(d.id));
 
-    return [
-      SliverToBoxAdapter(
-        child: Padding(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: GstActionNoticeBanner(
             title: 'Supplier Data (Same as $hyphenCode) | ${state.selectedPeriod}',
@@ -303,10 +314,8 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
                 'As a taxpayer you are not required to file $shortCode. This is a read-only document provided, so that you can have a record of all the invoices received from various supplier taxpayers in this month.',
           ),
         ),
-      ),
-      const SliverToBoxAdapter(child: SizedBox(height: 12)),
-      SliverToBoxAdapter(
-        child: Padding(
+        const SizedBox(height: 12),
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: GstFilterSummaryPanel(
             typeOptions: GstInwardDocType.values.map((e) => e.label).toList(),
@@ -331,10 +340,8 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
             summary: state.supplierSummary,
           ),
         ),
-      ),
-      const SliverToBoxAdapter(child: SizedBox(height: 12)),
-      SliverToBoxAdapter(
-        child: Padding(
+        const SizedBox(height: 12),
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: GstEntriesToolbar(
             entriesLimit: state.entriesLimit,
@@ -347,11 +354,9 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
             ),
           ),
         ),
-      ),
-      const SliverToBoxAdapter(child: SizedBox(height: 12)),
-      if (docs.isEmpty)
-        SliverToBoxAdapter(
-          child: Padding(
+        const SizedBox(height: 12),
+        if (docs.isEmpty)
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: WebEmptyState(
               message: 'No record found.',
@@ -360,36 +365,32 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
                 notifier.resetFilters();
               },
             ),
-          ),
-        )
-      else
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, idx) {
-                final doc = docs[idx];
-                return AnimatedListItem(
-                  index: idx,
-                  child: GstSupplierDocumentCard(
-                    doc: doc,
-                    isGstr2b: widget.isGstr2b,
-                    isSelected: state.selectedIds.contains(doc.id),
-                    onToggleSelect: () => notifier.toggleSelect(doc.id),
-                    onActionTap: () => _openRowActionSheet(context, doc),
-                    onViewTap: () => _openDocDetailsSheet(context, doc),
-                    onShareTap: () => context.showSnackBar(
-                      'Sharing ${doc.invoiceNumber} (${doc.supplierName})',
-                    ),
+          )
+        else
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: docs.length,
+            itemBuilder: (context, idx) {
+              final doc = docs[idx];
+              return AnimatedListItem(
+                index: idx,
+                child: GstSupplierDocumentCard(
+                  doc: doc,
+                  isGstr2b: widget.isGstr2b,
+                  isSelected: state.selectedIds.contains(doc.id),
+                  onToggleSelect: () => notifier.toggleSelect(doc.id),
+                  onActionTap: () => _openRowActionSheet(context, doc),
+                  onViewTap: () => _openDocDetailsSheet(context, doc),
+                  onShareTap: () => context.showSnackBar(
+                    'Sharing ${doc.invoiceNumber} (${doc.supplierName})',
                   ),
-                );
-              },
-              childCount: docs.length,
-            ),
+                ),
+              );
+            },
           ),
-        ),
-      SliverToBoxAdapter(
-        child: Padding(
+        Padding(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
           child: Text(
             docs.isEmpty
@@ -402,19 +403,20 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
             ),
           ),
         ),
-      ),
-    ];
+      ],
+    );
   }
 
-  List<Widget> _buildPurchaseDataSlivers(
+  Widget _buildPurchaseStepBody(
     BuildContext context,
     Gstr2a2bState state,
     Gstr2a2bNotifier notifier,
   ) {
     final bills = state.filteredPurchaseDocs;
-    return [
-      SliverToBoxAdapter(
-        child: Padding(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: GstFilterSummaryPanel(
             typeOptions: GstInwardDocType.values.map((e) => e.label).toList(),
@@ -433,11 +435,9 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
             summary: state.purchaseSummary,
           ),
         ),
-      ),
-      const SliverToBoxAdapter(child: SizedBox(height: 12)),
-      if (bills.isEmpty)
-        SliverToBoxAdapter(
-          child: Padding(
+        const SizedBox(height: 12),
+        if (bills.isEmpty)
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: WebEmptyState(
               message: 'No record found.',
@@ -446,33 +446,31 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
                 notifier.resetFilters();
               },
             ),
-          ),
-        )
-      else
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, idx) {
-                final bill = bills[idx];
-                return AnimatedListItem(
-                  index: idx,
-                  child: GstPurchaseBookCard(
-                    doc: bill,
-                    onViewTap: () => context.showSnackBar(
-                      'Purchase Bill ${bill.billNumber} • ${bill.reconcileStatus}',
-                    ),
+          )
+        else
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: bills.length,
+            itemBuilder: (context, idx) {
+              final bill = bills[idx];
+              return AnimatedListItem(
+                index: idx,
+                child: GstPurchaseBookCard(
+                  doc: bill,
+                  onViewTap: () => context.showSnackBar(
+                    'Purchase Bill ${bill.billNumber} • ${bill.reconcileStatus}',
                   ),
-                );
-              },
-              childCount: bills.length,
-            ),
+                ),
+              );
+            },
           ),
-        ),
-    ];
+      ],
+    );
   }
 
-  List<Widget> _buildReconcileSlivers(
+  Widget _buildReconcileStepBody(
     BuildContext context,
     Gstr2a2bState state,
     Gstr2a2bNotifier notifier,
@@ -481,21 +479,20 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
     final items = state.filteredReconcileItems;
     final filters = ['All', 'Matched', 'Mismatch', 'Missing'];
 
-    return [
-      SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: const ReconcileMatchMeter(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16),
+          child: ReconcileMatchMeter(
             matchedPercent: 52,
             mismatchPercent: 24,
             missingPercent: 24,
             claimableSummary: '₹ 1,10,732 ITC Verified',
           ),
         ),
-      ),
-      const SliverToBoxAdapter(child: SizedBox(height: 12)),
-      SliverToBoxAdapter(
-        child: Padding(
+        const SizedBox(height: 12),
+        Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: ElevatedButton.icon(
             onPressed: state.isReconciling
@@ -525,10 +522,8 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
             ),
           ),
         ),
-      ),
-      const SliverToBoxAdapter(child: SizedBox(height: 12)),
-      SliverToBoxAdapter(
-        child: SizedBox(
+        const SizedBox(height: 12),
+        SizedBox(
           height: 38,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
@@ -554,32 +549,28 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
             },
           ),
         ),
-      ),
-      const SliverToBoxAdapter(child: SizedBox(height: 12)),
-      if (items.isEmpty)
-        SliverToBoxAdapter(
-          child: Padding(
+        const SizedBox(height: 12),
+        if (items.isEmpty)
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: WebEmptyState(
               message: 'No record found.',
               onResetFilters: () => notifier.setReconcileFilter('All'),
             ),
-          ),
-        )
-      else
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          sliver: SliverList(
-            delegate: SliverChildBuilderDelegate(
-              (context, idx) => AnimatedListItem(
-                index: idx,
-                child: ReconcileItemCard(item: items[idx]),
-              ),
-              childCount: items.length,
+          )
+        else
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: items.length,
+            itemBuilder: (context, idx) => AnimatedListItem(
+              index: idx,
+              child: ReconcileItemCard(item: items[idx]),
             ),
           ),
-        ),
-    ];
+      ],
+    );
   }
 }
 
