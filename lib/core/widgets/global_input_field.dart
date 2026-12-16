@@ -368,9 +368,10 @@ class _GlobalInputFieldState extends State<GlobalInputField> {
                 ),
               ),
 
-              // Animated Floating Label
+              // Animated Floating Label (constrained inside container bounds)
               Positioned(
                 left: labelLeft,
+                right: suffixChild != null ? (effectiveSuffixWidth + 12) : 12,
                 top: isFloating ? 7 : 18,
                 child: IgnorePointer(
                   child: AnimatedDefaultTextStyle(
@@ -386,7 +387,11 @@ class _GlobalInputFieldState extends State<GlobalInputField> {
                               : mutedColor),
                       fontFamily: 'Inter',
                     ),
-                    child: Text(widget.label),
+                    child: Text(
+                      widget.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
                 ),
               ),

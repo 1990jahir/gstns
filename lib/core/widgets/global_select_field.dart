@@ -415,9 +415,9 @@ class _SelectBottomSheetState extends State<_SelectBottomSheet> {
                       )
                     : ListView.separated(
                         shrinkWrap: true,
-                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                        padding: const EdgeInsets.fromLTRB(12, 6, 12, 12),
                         itemCount: filtered.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: 4),
+                        separatorBuilder: (_, _) => const SizedBox(height: 2),
                         itemBuilder: (context, index) {
                           final item = filtered[index];
                           final label =
@@ -428,7 +428,7 @@ class _SelectBottomSheetState extends State<_SelectBottomSheet> {
                             borderRadius: BorderRadius.circular(12),
                             child: Container(
                               padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 13),
+                                  horizontal: 14, vertical: 10),
                               decoration: BoxDecoration(
                                 color: isSelected
                                     ? ColorManager.dashboardGreen
