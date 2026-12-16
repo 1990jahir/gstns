@@ -227,7 +227,7 @@ class CreateInvoicePartySection extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: GlobalInputField(
@@ -247,7 +247,7 @@ class CreateInvoicePartySection extends StatelessWidget {
             ),
             const SizedBox(width: 10),
             SizedBox(
-              height: 48,
+              height: 56,
               child: ElevatedButton.icon(
                 onPressed: onVerifyGstin,
                 icon: const Icon(Icons.bolt_rounded, size: 17, color: Colors.white),
@@ -259,7 +259,7 @@ class CreateInvoicePartySection extends StatelessWidget {
                   backgroundColor: ColorManager.dashboardGreen,
                   elevation: 0,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
               ),
             ),

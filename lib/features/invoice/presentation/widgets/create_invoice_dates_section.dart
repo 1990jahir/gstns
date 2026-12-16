@@ -104,6 +104,7 @@ class CreateInvoiceDatesSection extends StatelessWidget {
                 label: 'Payment Terms',
                 value: paymentTerms,
                 items: _termsList,
+                prefixIcon: Icons.schedule_rounded,
                 onChanged: (v) {
                   if (v != null) onPaymentTermsChanged(v);
                 },
