@@ -2,12 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/res/color_manager.dart';
-import '../../../../core/res/string_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
-import '../../../../core/widgets/global_loader.dart';
-import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../banking/presentation/providers/banking_provider.dart';
 import '../../../customer/presentation/providers/customer_provider.dart';
 import '../../../masters/presentation/providers/masters_provider.dart';
@@ -200,43 +197,6 @@ class _CreateInvoicePageState extends ConsumerState<CreateInvoicePage> {
     );
   }
 
-  Future<void> _verifyGstin(CreateInvoiceNotifier notifier) async {
-    final gstin = _gstinController.text.trim();
-    if (gstin.length != 15) {
-      context.showSnackBar(StringManager.gstinLengthError, isError: true);
-      return;
-    }
-    final inferredState = stateFromGstin(gstin);
-    GlobalLoader.show(context, message: StringManager.verifyingGstin);
-    try {
-      final res = await ref.read(authRepositoryProvider).verifyGstin(gstin);
-      if (!mounted) return;
-      GlobalLoader.hide(context);
-      if (res['status'] == 'success' && res['data'] != null) {
-        final data = res['data'];
-        final name = (data['company_name'] ?? data['name'] ?? '').toString();
-        final addr = (data['address'] ?? '').toString();
-        if (name.isNotEmpty) _customerNameController.text = name;
-        if (addr.isNotEmpty) _billingAddressController.text = addr;
-        if (inferredState != null) notifier.setPlaceOfSupply(inferredState);
-        setState(() {});
-        context.showSnackBar(StringManager.gstinVerifiedAutofilled);
-      } else {
-        if (inferredState != null) notifier.setPlaceOfSupply(inferredState);
-        context.showSnackBar(res['message'] ?? 'GSTIN state detected locally');
-      }
-    } catch (_) {
-      if (!mounted) return;
-      GlobalLoader.hide(context);
-      if (inferredState != null) {
-        notifier.setPlaceOfSupply(inferredState);
-        context.showSnackBar('Place of supply set to $inferredState');
-      } else {
-        context.showSnackBar('Could not reach GSTIN server; enter details manually', isError: true);
-      }
-    }
-  }
-
   void _openItemSheet(CreateInvoiceState state, CreateInvoiceNotifier notifier, {int? replaceIndex}) {
     InvoiceLineItemSheet.show(
       context,
@@ -361,7 +321,6 @@ class _CreateInvoicePageState extends ConsumerState<CreateInvoicePage> {
                       onAddNewParty: () => context.push(
                         state.supplyType == 'Inward' ? AppRouter.addVendor : AppRouter.addCustomer,
                       ),
-                      onVerifyGstin: () => _verifyGstin(notifier),
                     ),
                   ),
                   const SizedBox(height: 14),

@@ -27,7 +27,6 @@ class CreateInvoicePartySection extends StatelessWidget {
   final ValueChanged<bool> onSameAsBillingChanged;
   final VoidCallback onPickCustomer;
   final VoidCallback onAddNewParty;
-  final VoidCallback onVerifyGstin;
 
   static const List<String> _supplyTypes = ['Inward', 'Outward'];
   static const List<String> _subTypes = ['Supply', 'Export', 'Job Work', 'For Own Use', 'SKD/CKD/Lots', 'Others'];
@@ -53,7 +52,6 @@ class CreateInvoicePartySection extends StatelessWidget {
     required this.onSameAsBillingChanged,
     required this.onPickCustomer,
     required this.onAddNewParty,
-    required this.onVerifyGstin,
   });
 
   @override
@@ -226,44 +224,19 @@ class CreateInvoicePartySection extends StatelessWidget {
           validator: (v) => v == null || v.trim().isEmpty ? 'Party name is required' : null,
         ),
         const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: GlobalInputField(
-                controller: gstinController,
-                label: 'GSTIN / UIN',
-                hintText: '15-digit GSTIN (optional)',
-                prefixIcon: Icons.verified_user_outlined,
-                onChanged: (val) {
-                  if (val.length >= 2) {
-                    final inferred = stateFromGstin(val);
-                    if (inferred != null && inferred != placeOfSupply) {
-                      onPlaceOfSupplyChanged(inferred);
-                    }
-                  }
-                },
-              ),
-            ),
-            const SizedBox(width: 10),
-            SizedBox(
-              height: 56,
-              child: ElevatedButton.icon(
-                onPressed: onVerifyGstin,
-                icon: const Icon(Icons.bolt_rounded, size: 17, color: Colors.white),
-                label: const Text(
-                  'Verify',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ColorManager.dashboardGreen,
-                  elevation: 0,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                ),
-              ),
-            ),
-          ],
+        GlobalInputField(
+          controller: gstinController,
+          label: 'GSTIN / UIN',
+          hintText: '15-digit GSTIN (optional)',
+          prefixIcon: Icons.verified_user_outlined,
+          onChanged: (val) {
+            if (val.length >= 2) {
+              final inferred = stateFromGstin(val);
+              if (inferred != null && inferred != placeOfSupply) {
+                onPlaceOfSupplyChanged(inferred);
+              }
+            }
+          },
         ),
         const SizedBox(height: 12),
         InvoiceDropdownField(
