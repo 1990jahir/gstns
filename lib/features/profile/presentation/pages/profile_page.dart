@@ -14,7 +14,8 @@ import '../widgets/profile_header_card.dart';
 import '../widgets/profile_section_card.dart';
 import '../widgets/profile_support_box.dart';
 
-/// Dedicated Profile Page with interactive settings navigation tiles placed below the Support code section.
+/// Enhanced Fintech Profile Details Page with hero card, quick wallet/plan summary strip,
+/// copyable identity/business tiles, interactive settings links, and single-tap logout.
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
@@ -23,7 +24,7 @@ class ProfilePage extends ConsumerWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF7F8FA),
+      backgroundColor: isDark ? ColorManager.darkBackgroundApp : const Color(0xFFF4F6F8),
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leadingWidth: 62,
@@ -36,15 +37,25 @@ class ProfilePage extends ConsumerWidget {
             color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
           ),
         ),
+        actions: [
+          IconButton(
+            onPressed: () => context.push(AppRouter.profileSettings),
+            icon: Icon(
+              Icons.settings_outlined,
+              color: isDark ? ColorManager.darkTextPrimary : const Color(0xFF334155),
+            ),
+            tooltip: 'Settings',
+          ),
+        ],
         backgroundColor: isDark ? ColorManager.darkCard : Colors.white,
         elevation: 0,
-        iconTheme: IconThemeData(color: isDark ? ColorManager.white : ColorManager.black),
       ),
       body: SafeArea(
         top: false,
         bottom: true,
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 100), // Bottom padding for floating navbar
+          physics: const BouncingScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
@@ -52,10 +63,45 @@ class ProfilePage extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const ProfileHeaderCard(),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 14),
+
+                  // 2-Column Quick Summary Strip (API Wallet Balance + Active Plan)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _QuickStatCard(
+                          icon: Icons.account_balance_wallet_outlined,
+                          label: StringManager.profileWalletLabel,
+                          value: '₹ ${StringManager.profileWalletValue}',
+                          actionText: 'API Credits',
+                          accentColor: ColorManager.dashboardGreen,
+                          isDark: isDark,
+                          onTap: () => context.showSnackBar('API Wallet Balance: ₹ 0'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _QuickStatCard(
+                          icon: Icons.workspace_premium_outlined,
+                          label: 'Active Plan',
+                          value: 'Enterprise',
+                          actionText: 'Upgrade ->',
+                          accentColor: const Color(0xFFD97706),
+                          isDark: isDark,
+                          onTap: () => context.push(AppRouter.subscription),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+
+                  const ProfileSupportBox(),
+                  const SizedBox(height: 14),
+
                   ProfileSectionCard(
                     title: 'Personal Information',
-                    children: [
+                    headerIcon: Icons.person_outline_rounded,
+                    children: const [
                       ProfileFieldTile(
                         icon: Icons.person_outline_rounded,
                         label: StringManager.profileNameLabel,
@@ -67,25 +113,30 @@ class ProfilePage extends ConsumerWidget {
                         label: StringManager.profileIdLabel,
                         value: StringManager.profileIdValue,
                         color: Colors.purple,
+                        copyable: true,
                       ),
                       ProfileFieldTile(
                         icon: Icons.email_outlined,
                         label: StringManager.profileEmailLabel,
                         value: StringManager.profileEmailValue,
                         color: Colors.teal,
+                        copyable: true,
                       ),
                       ProfileFieldTile(
                         icon: Icons.phone_outlined,
                         label: StringManager.profileContactLabel,
                         value: StringManager.profileContactValue,
                         color: ColorManager.dashboardGreen,
+                        copyable: true,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 14),
+
                   ProfileSectionCard(
                     title: 'Business & Tax Details',
-                    children: [
+                    headerIcon: Icons.business_rounded,
+                    children: const [
                       ProfileFieldTile(
                         icon: Icons.business_rounded,
                         label: StringManager.profileCompanyLabel,
@@ -97,34 +148,22 @@ class ProfilePage extends ConsumerWidget {
                         label: StringManager.profileGstinLabel,
                         value: StringManager.profileGstinValue,
                         color: Colors.indigo,
+                        copyable: true,
                       ),
                       ProfileFieldTile(
                         icon: Icons.credit_card_rounded,
                         label: StringManager.profilePanLabel,
                         value: StringManager.profilePanValue,
                         color: Colors.red,
+                        copyable: true,
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  ProfileSectionCard(
-                    title: 'Financial Overview',
-                    children: [
-                      ProfileFieldTile(
-                        icon: Icons.account_balance_wallet_outlined,
-                        label: StringManager.profileWalletLabel,
-                        value: StringManager.profileWalletValue,
-                        color: Colors.amber,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  const ProfileSupportBox(),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 14),
 
-                  // Settings Navigation Section placed BELOW Support code section
                   ProfileSectionCard(
                     title: 'Settings & Configurations',
+                    headerIcon: Icons.tune_rounded,
                     children: [
                       _buildSettingsTile(
                         context,
@@ -158,32 +197,12 @@ class ProfilePage extends ConsumerWidget {
                       const Divider(height: 1, indent: 48),
                       _buildSettingsTile(
                         context,
-                        icon: Icons.qr_code_rounded,
-                        title: StringManager.irnEwbGstinTab,
-                        subtitle: StringManager.irnEwbGstinSubtitle,
-                        color: Colors.purple,
-                        isDark: isDark,
-                        onTap: () => context.showSnackBar('Opening IRN, EWB & GSTIN Settings...'),
-                      ),
-                      const Divider(height: 1, indent: 48),
-                      _buildSettingsTile(
-                        context,
-                        icon: Icons.article_outlined,
-                        title: StringManager.invoiceTemplatesTab,
-                        subtitle: StringManager.invoiceTemplatesSubtitle,
-                        color: Colors.teal,
-                        isDark: isDark,
-                        onTap: () => context.showSnackBar('Opening Invoice Templates...'),
-                      ),
-                      const Divider(height: 1, indent: 48),
-                      _buildSettingsTile(
-                        context,
                         icon: Icons.credit_card_rounded,
                         title: StringManager.planBillingTab,
                         subtitle: StringManager.planBillingSubtitle,
                         color: Colors.pink,
                         isDark: isDark,
-                        onTap: () => context.showSnackBar('Opening Plan & Billing...'),
+                        onTap: () => context.push(AppRouter.subscription),
                       ),
                       const Divider(height: 1, indent: 48),
                       _buildSettingsTile(
@@ -197,7 +216,7 @@ class ProfilePage extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 18),
                   const ProfileActions(),
                 ],
               ),
@@ -208,33 +227,140 @@ class ProfilePage extends ConsumerWidget {
     );
   }
 
-  Widget _buildSettingsTile(BuildContext context, {required IconData icon, required String title, required String subtitle, required Color color, required bool isDark, required VoidCallback onTap}) {
+  Widget _buildSettingsTile(
+    BuildContext context, {
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required Color color,
+    required bool isDark,
+    required VoidCallback onTap,
+  }) {
     return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
       leading: Container(
-        padding: const EdgeInsets.all(10),
+        width: 36,
+        height: 36,
         decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.15),
-          borderRadius: BorderRadius.circular(12),
+          color: color.withValues(alpha: 0.13),
+          borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(icon, color: color, size: 20),
+        child: Icon(icon, color: color, size: 19),
       ),
       title: Text(
         title,
         style: getBoldStyle(
-          fontSize: FontManager.s15,
-          color: isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary,
+          fontSize: FontManager.s14,
+          color: isDark ? ColorManager.darkTextPrimary : const Color(0xFF0F172A),
         ),
       ),
       subtitle: Text(
         subtitle,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: getRegularStyle(
-          fontSize: FontManager.s12,
-          color: isDark ? ColorManager.darkTextSecondary : ColorManager.lightTextSecondary,
+          fontSize: 11.5,
+          color: isDark ? ColorManager.darkTextSecondary : const Color(0xFF64748B),
         ),
       ),
-      trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: ColorManager.grey),
+      trailing: const Icon(
+        Icons.chevron_right_rounded,
+        size: 18,
+        color: Color(0xFF94A3B8),
+      ),
       onTap: onTap,
+    );
+  }
+}
+
+class _QuickStatCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final String actionText;
+  final Color accentColor;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  const _QuickStatCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.actionText,
+    required this.accentColor,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: isDark ? ColorManager.darkCard : Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: isDark ? ColorManager.darkBorder : const Color(0xFFE2E8F0),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: accentColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Icon(icon, size: 17, color: accentColor),
+                  ),
+                  Text(
+                    actionText,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: accentColor,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: getBoldStyle(
+                  fontSize: FontManager.s16,
+                  color: isDark
+                      ? ColorManager.darkTextPrimary
+                      : const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: isDark
+                      ? ColorManager.darkTextSecondary
+                      : const Color(0xFF64748B),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
