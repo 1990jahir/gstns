@@ -62,16 +62,19 @@ class IncomeExpenseSummaryCard extends ConsumerWidget {
                 color: isDark ? ColorManager.darkCard : Colors.white,
                 elevation: 6,
                 offset: const Offset(0, 32),
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 itemBuilder: (context) => periodOptions.map((period) {
                   final isSelected = period == dashboardState.selectedIncomeExpensePeriod;
                   return PopupMenuItem<String>(
                     value: period,
+                    height: 36,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                     child: Row(
                       children: [
                         if (isSelected)
-                          const Icon(Icons.check_rounded, color: ColorManager.primaryGreen, size: 16)
+                          const Icon(Icons.check_rounded, color: ColorManager.dashboardGreen, size: 15)
                         else
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 15),
                         const SizedBox(width: 6),
                         Text(
                           period,
@@ -79,7 +82,7 @@ class IncomeExpenseSummaryCard extends ConsumerWidget {
                             fontSize: 12,
                             fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                             color: isSelected
-                                ? ColorManager.primaryGreen
+                                ? ColorManager.dashboardGreen
                                 : (isDark ? Colors.white : const Color(0xFF0F172A)),
                           ),
                         ),

@@ -98,10 +98,11 @@ class _FlowChartCardState extends ConsumerState<FlowChartCard> {
                     onSelected: (val) => context.showSnackBar('$val selected'),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                     color: isDark ? ColorManager.darkCard : Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 4),
                     itemBuilder: (context) => [
-                      const PopupMenuItem(value: 'Export CSV', child: Text('Export as CSV', style: TextStyle(fontSize: 12))),
-                      const PopupMenuItem(value: 'Export PDF', child: Text('Export as PDF', style: TextStyle(fontSize: 12))),
-                      const PopupMenuItem(value: 'Detailed Analysis', child: Text('View Details', style: TextStyle(fontSize: 12))),
+                      const PopupMenuItem(height: 36, padding: EdgeInsets.symmetric(horizontal: 12), value: 'Export CSV', child: Text('Export as CSV', style: TextStyle(fontSize: 12))),
+                      const PopupMenuItem(height: 36, padding: EdgeInsets.symmetric(horizontal: 12), value: 'Export PDF', child: Text('Export as PDF', style: TextStyle(fontSize: 12))),
+                      const PopupMenuItem(height: 36, padding: EdgeInsets.symmetric(horizontal: 12), value: 'Detailed Analysis', child: Text('View Details', style: TextStyle(fontSize: 12))),
                     ],
                     child: Icon(
                       Icons.more_vert_rounded,

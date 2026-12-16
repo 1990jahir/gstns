@@ -15,49 +15,102 @@ class QuickActionsCard extends StatelessWidget {
     final isDark = context.theme.brightness == Brightness.dark;
 
     final actions = [
-      {
-        'label': 'Create\nInvoice',
-        'icon': Icons.post_add_rounded,
-        'color': ColorManager.dashboardGreen,
-        'bgColor': ColorManager.dashboardGreen.withValues(alpha: 0.14),
-      },
-      {
-        'label': 'Create\nPurchase',
-        'icon': Icons.shopping_bag_outlined,
-        'color': const Color(0xFFEA580C),
-        'bgColor': const Color(0xFFFFEDD5),
-      },
-      {
-        'label': 'E-Way Bill',
-        'icon': Icons.local_shipping_outlined,
-        'color': const Color(0xFF0284C7),
-        'bgColor': const Color(0xFFE0F2FE),
-      },
-      {
-        'label': 'Record\nPayment',
-        'icon': Icons.payments_outlined,
-        'color': const Color(0xFF0D9488),
-        'bgColor': const Color(0xFFCCFBF1),
-      },
-      {
-        'label': 'Add\nExpense',
-        'icon': Icons.receipt_long_outlined,
-        'color': const Color(0xFFE11D48),
-        'bgColor': const Color(0xFFFCE7F3),
-      },
-      {
-        'label': 'GST Filing',
-        'icon': Icons.currency_rupee_rounded,
-        'color': const Color(0xFF9333EA),
-        'bgColor': const Color(0xFFF3E8FF),
-      },
+      (
+        label: 'Create\nInvoice',
+        icon: Icons.post_add_rounded,
+        color: ColorManager.dashboardGreen,
+        bgColor: ColorManager.dashboardGreen.withValues(alpha: 0.14),
+        route: AppRouter.createInvoice,
+      ),
+      (
+        label: 'Create\nPurchase',
+        icon: Icons.shopping_bag_outlined,
+        color: const Color(0xFFEA580C),
+        bgColor: const Color(0xFFFFEDD5),
+        route: AppRouter.purchaseInvoices,
+      ),
+      (
+        label: 'E-Way\nBill',
+        icon: Icons.local_shipping_outlined,
+        color: const Color(0xFF0284C7),
+        bgColor: const Color(0xFFE0F2FE),
+        route: AppRouter.ewayBills,
+      ),
+      (
+        label: 'Record\nPayment',
+        icon: Icons.payments_outlined,
+        color: const Color(0xFF0D9488),
+        bgColor: const Color(0xFFCCFBF1),
+        route: AppRouter.recordPayment,
+      ),
+      (
+        label: 'Add\nExpense',
+        icon: Icons.receipt_long_outlined,
+        color: const Color(0xFFE11D48),
+        bgColor: const Color(0xFFFCE7F3),
+        route: AppRouter.expenses,
+      ),
+      (
+        label: 'GST\nFiling',
+        icon: Icons.currency_rupee_rounded,
+        color: const Color(0xFF9333EA),
+        bgColor: const Color(0xFFF3E8FF),
+        route: AppRouter.gstr1,
+      ),
     ];
+
+    Widget buildActionTile(({
+      String label,
+      IconData icon,
+      Color color,
+      Color bgColor,
+      String route,
+    }) act) {
+      return Expanded(
+        child: InkWell(
+          onTap: () => context.push(act.route),
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? act.color.withValues(alpha: 0.18)
+                        : act.bgColor,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(act.icon, color: act.color, size: 22),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  act.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: getMediumStyle(
+                    fontSize: FontManager.s11,
+                    color: isDark
+                        ? ColorManager.darkTextPrimary
+                        : const Color(0xFF334155),
+                  ).copyWith(height: 1.25),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
 
     return Column(
       children: [
-        // Quick Actions Card
+        // Quick Actions Card (uniform 3x2 grid alignment)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
           decoration: BoxDecoration(
             color: isDark ? ColorManager.darkCard : Colors.white,
             borderRadius: BorderRadius.circular(20),
@@ -75,73 +128,39 @@ class QuickActionsCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                'Quick Actions',
-                style: getBoldStyle(
-                  fontSize: FontManager.s16,
-                  color: isDark ? ColorManager.darkTextPrimary : const Color(0xFF0F172A),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  'Quick Actions',
+                  style: getBoldStyle(
+                    fontSize: FontManager.s16,
+                    color: isDark
+                        ? ColorManager.darkTextPrimary
+                        : const Color(0xFF0F172A),
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  children: actions.map((act) {
-                    final color = act['color'] as Color;
-                    final bgColor = act['bgColor'] as Color;
-                    final label = act['label'] as String;
-                    final icon = act['icon'] as IconData;
-
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 18.0),
-                      child: InkWell(
-                        onTap: () {
-                          if (label.contains('Invoice')) {
-                            context.push(AppRouter.createInvoice);
-                          } else if (label.contains('Purchase')) {
-                            context.push(AppRouter.purchaseInvoices);
-                          } else if (label.contains('Payment')) {
-                            context.push(AppRouter.recordPayment);
-                          } else if (label.contains('Expense')) {
-                            context.push(AppRouter.expenses);
-                          } else if (label.contains('GST')) {
-                            context.push(AppRouter.gstr1);
-                          } else if (label.contains('E-Way')) {
-                            context.push(AppRouter.transporters);
-                          } else {
-                            context.showSnackBar('$label clicked');
-                          }
-                        },
-                        borderRadius: BorderRadius.circular(16),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 48,
-                              height: 48,
-                              decoration: BoxDecoration(
-                                color: isDark ? color.withValues(alpha: 0.2) : bgColor,
-                                borderRadius: BorderRadius.circular(14),
-                              ),
-                              child: Icon(icon, color: color, size: 24),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              label,
-                              textAlign: TextAlign.center,
-                              maxLines: 2,
-                              style: getMediumStyle(
-                                fontSize: FontManager.s11,
-                                color: isDark ? ColorManager.darkTextPrimary : const Color(0xFF334155),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  buildActionTile(actions[0]),
+                  const SizedBox(width: 8),
+                  buildActionTile(actions[1]),
+                  const SizedBox(width: 8),
+                  buildActionTile(actions[2]),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  buildActionTile(actions[3]),
+                  const SizedBox(width: 8),
+                  buildActionTile(actions[4]),
+                  const SizedBox(width: 8),
+                  buildActionTile(actions[5]),
+                ],
               ),
             ],
           ),

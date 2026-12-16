@@ -281,21 +281,25 @@ class DashboardPage extends ConsumerWidget {
                                   isDark ? ColorManager.darkCard : Colors.white,
                               elevation: 8,
                               offset: const Offset(0, 36),
+                              padding: const EdgeInsets.symmetric(vertical: 4),
                               itemBuilder: (context) => fyOptions.map((fy) {
                                 final isSelected =
                                     fy == dashboardState.selectedFY;
                                 return PopupMenuItem<String>(
                                   value: fy,
+                                  height: 36,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12),
                                   child: Row(
                                     children: [
                                       if (isSelected)
                                         const Icon(
                                           Icons.check_rounded,
                                           color: ColorManager.dashboardGreen,
-                                          size: 16,
+                                          size: 15,
                                         )
                                       else
-                                        const SizedBox(width: 16),
+                                        const SizedBox(width: 15),
                                       const SizedBox(width: 6),
                                       Text(
                                         fy,
