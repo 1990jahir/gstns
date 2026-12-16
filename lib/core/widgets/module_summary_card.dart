@@ -230,32 +230,32 @@ class ModuleSummaryCard extends StatelessWidget {
                       color: Colors.white.withValues(alpha: 0.18),
                     ),
                   ),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: _BreakdownColumn(
-                            title: leftTitle,
-                            value: leftValue,
-                            accentColor: leftColor,
-                            ratio: leftRatio,
-                          ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: _BreakdownColumn(
+                          title: leftTitle,
+                          value: leftValue,
+                          accentColor: leftColor,
+                          ratio: leftRatio,
                         ),
-                        Container(
-                          width: 1,
-                          margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
-                          color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                      Container(
+                        width: 1,
+                        height: 38,
+                        margin: const EdgeInsets.symmetric(horizontal: 12),
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                      Expanded(
+                        child: _BreakdownColumn(
+                          title: rightTitle,
+                          value: rightValue,
+                          accentColor: rightColor,
+                          ratio: rightRatio,
                         ),
-                        Expanded(
-                          child: _BreakdownColumn(
-                            title: rightTitle,
-                            value: rightValue,
-                            accentColor: rightColor,
-                            ratio: rightRatio,
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
 
@@ -381,29 +381,33 @@ class _BreakdownColumn extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 5),
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final targetWidth = constraints.maxWidth * ratio.clamp(0.08, 1.0);
-            return Container(
+        Container(
+          height: 3,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.20),
+            borderRadius: BorderRadius.circular(2),
+          ),
+          alignment: Alignment.centerLeft,
+          child: TweenAnimationBuilder<double>(
+            tween: Tween<double>(end: ratio.clamp(0.08, 1.0)),
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+            builder: (context, animatedRatio, child) {
+              return FractionallySizedBox(
+                widthFactor: animatedRatio,
+                alignment: Alignment.centerLeft,
+                child: child,
+              );
+            },
+            child: Container(
               height: 3,
-              width: constraints.maxWidth,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.20),
+                color: tint,
                 borderRadius: BorderRadius.circular(2),
               ),
-              alignment: Alignment.centerLeft,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 320),
-                curve: Curves.easeOutCubic,
-                height: 3,
-                width: targetWidth,
-                decoration: BoxDecoration(
-                  color: tint,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            );
-          },
+            ),
+          ),
         ),
       ],
     );
