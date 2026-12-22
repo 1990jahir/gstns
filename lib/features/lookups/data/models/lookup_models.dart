@@ -247,10 +247,10 @@ class LookupDocumentSeriesResult {
 
   factory LookupDocumentSeriesResult.defaultForType(String docType) {
     final prefix = switch (docType.toLowerCase()) {
-      'credit_note' => 'CN/2026-27/',
-      'debit_note' => 'DN/2026-27/',
-      'purchase' => 'PUR/2026-27/',
-      'delivery_challan' => 'DC/2026-27/',
+      'credit_note' || 'credit-notes' || 'credit-note' => 'CN/2026-27/',
+      'debit_note' || 'debit-notes' || 'debit-note' => 'DN/2026-27/',
+      'purchase' || 'bills' || 'bill' => 'PUR/2026-27/',
+      'delivery_challan' || 'delivery-challan' => 'DC/2026-27/',
       _ => 'INV/2026-27/',
     };
     return LookupDocumentSeriesResult(
