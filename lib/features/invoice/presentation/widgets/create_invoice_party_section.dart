@@ -117,7 +117,7 @@ class CreateInvoicePartySection extends StatelessWidget {
             if (v != null) onDocumentTypeChanged(v);
           },
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
 
         // Dynamic Vendor Name * / Customer Name * + "+ Add Vendor / + Add Customer"
         Row(
@@ -157,12 +157,12 @@ class CreateInvoicePartySection extends StatelessWidget {
         const SizedBox(height: 7),
         InkWell(
           onTap: onPickCustomer,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(10),
           child: Container(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
               color: ColorManager.dashboardGreen.withValues(alpha: isDark ? 0.12 : 0.06),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(10),
               border: Border.all(color: ColorManager.dashboardGreen.withValues(alpha: 0.3)),
             ),
             child: Row(
@@ -215,7 +215,7 @@ class CreateInvoicePartySection extends StatelessWidget {
             ),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         GlobalInputField(
           controller: customerNameController,
           label: isInward ? 'Vendor Legal Name *' : 'Customer Legal Name *',
@@ -223,7 +223,7 @@ class CreateInvoicePartySection extends StatelessWidget {
           prefixIcon: Icons.storefront_outlined,
           validator: (v) => v == null || v.trim().isEmpty ? 'Party name is required' : null,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         GlobalInputField(
           controller: gstinController,
           label: 'GSTIN / UIN',
@@ -238,7 +238,7 @@ class CreateInvoicePartySection extends StatelessWidget {
             }
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         InvoiceDropdownField(
           label: 'Place of Supply (State & Code) *',
           value: placeOfSupply,
@@ -248,7 +248,7 @@ class CreateInvoicePartySection extends StatelessWidget {
             if (v != null) onPlaceOfSupplyChanged(v);
           },
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 10),
         GlobalInputField(
           controller: billingAddressController,
           label: 'Billing Address',

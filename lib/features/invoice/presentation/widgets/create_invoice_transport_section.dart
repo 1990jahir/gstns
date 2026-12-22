@@ -132,8 +132,9 @@ class CreateInvoiceTransportSection extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: GlobalInputField(
@@ -274,7 +275,7 @@ class CreateInvoiceTransportSection extends StatelessWidget {
               hintText: 'LR / GR / RR / Airway Bill No.',
               prefixIcon: Icons.confirmation_number_outlined,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -287,17 +288,14 @@ class CreateInvoiceTransportSection extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: IconButton(
-                    onPressed: onVehicleTooltipTap,
-                    icon: const Icon(Icons.help_outline_rounded, color: ColorManager.dashboardGreen, size: 22),
-                    tooltip: 'Vehicle format info',
-                  ),
+                IconButton(
+                  onPressed: onVehicleTooltipTap,
+                  icon: const Icon(Icons.help_outline_rounded, color: ColorManager.dashboardGreen, size: 22),
+                  tooltip: 'Vehicle format info',
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
 
             // Transport Doc Date & Transaction Type *
             Row(
@@ -346,51 +344,57 @@ class _TransportModeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bgColor = selected
+        ? ColorManager.dashboardGreen.withValues(alpha: isDark ? 0.22 : 0.10)
+        : (isDark ? const Color(0xFF1E293B) : Colors.white);
+    final borderColor = selected
+        ? ColorManager.dashboardGreen
+        : (isDark ? ColorManager.darkBorder : const Color(0xFFE2E8F0));
+
     return Expanded(
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(11),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-          decoration: BoxDecoration(
-            color: selected
-                ? ColorManager.dashboardGreen.withValues(alpha: isDark ? 0.2 : 0.08)
-                : (isDark ? const Color(0xFF1E293B) : Colors.white),
-            borderRadius: BorderRadius.circular(11),
-            border: Border.all(
-              color: selected
-                  ? ColorManager.dashboardGreen
-                  : (isDark ? ColorManager.darkBorder : const Color(0xFFE2E8F0)),
-              width: selected ? 1.4 : 1,
-            ),
+      child: Material(
+        color: bgColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: BorderSide(
+            color: borderColor,
+            width: selected ? 1.5 : 1.0,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                icon,
-                size: 16,
-                color: selected
-                    ? ColorManager.dashboardGreen
-                    : (isDark ? ColorManager.darkTextSecondary : const Color(0xFF64748B)),
-              ),
-              const SizedBox(width: 4),
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                    color: selected
-                        ? ColorManager.dashboardGreen
-                        : (isDark ? ColorManager.darkTextPrimary : const Color(0xFF334155)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          splashColor: ColorManager.dashboardGreen.withValues(alpha: 0.16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  size: 16,
+                  color: selected
+                      ? ColorManager.dashboardGreen
+                      : (isDark ? ColorManager.darkTextSecondary : const Color(0xFF64748B)),
+                ),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      color: selected
+                          ? ColorManager.dashboardGreen
+                          : (isDark ? ColorManager.darkTextPrimary : const Color(0xFF334155)),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -413,36 +417,40 @@ class _VehicleTypeRadio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
+    return Material(
+      color: Colors.transparent,
       borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 160),
-              width: 18,
-              height: 18,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: selected ? ColorManager.dashboardGreen : const Color(0xFF94A3B8),
-                  width: selected ? 5 : 1.5,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 4),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                width: 18,
+                height: 18,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: selected ? ColorManager.dashboardGreen : const Color(0xFF94A3B8),
+                    width: selected ? 5 : 1.5,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(width: 7),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                color: isDark ? ColorManager.darkTextPrimary : const Color(0xFF334155),
+              const SizedBox(width: 7),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                  color: isDark ? ColorManager.darkTextPrimary : const Color(0xFF334155),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -59,15 +59,15 @@ class InvoiceSectionCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: isDark ? ColorManager.darkCard : Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
           color: isDark ? ColorManager.darkBorder : const Color(0xFFE2E8F0),
         ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.035),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
           ),
         ],
       ),
@@ -76,9 +76,9 @@ class InvoiceSectionCard extends StatelessWidget {
         children: [
           InkWell(
             onTap: isCollapsible ? onToggleExpand : null,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(16),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 15, 16, 14),
+              padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
               child: Row(
                 children: [
                   Container(
@@ -143,7 +143,7 @@ class InvoiceSectionCard extends StatelessWidget {
             alignment: Alignment.topCenter,
             child: isExpanded
                 ? Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -151,7 +151,7 @@ class InvoiceSectionCard extends StatelessWidget {
                           height: 1,
                           color: isDark ? ColorManager.darkBorder : const Color(0xFFF1F5F9),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
                         ...children,
                       ],
                     ),
@@ -261,72 +261,76 @@ class InvoiceDateField extends StatelessWidget {
     final textColor = isDark ? ColorManager.darkTextPrimary : ColorManager.lightTextPrimary;
     final mutedColor = isDark ? ColorManager.darkTextSecondary : ColorManager.lightTextSecondary;
 
-    return InkWell(
-      onTap: () => _pickDate(context),
-      borderRadius: BorderRadius.circular(14),
-      child: Container(
-        height: 56,
-        decoration: BoxDecoration(
-          color: surfaceBg,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: lineColor, width: 1.2),
-        ),
-        child: Stack(
-          children: [
-            const Positioned(
-              left: 14,
-              top: 0,
-              bottom: 0,
-              child: Center(
-                child: Icon(
-                  Icons.calendar_today_rounded,
-                  size: 18,
-                  color: ColorManager.dashboardGreen,
-                ),
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 2, bottom: 5),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.0,
+              fontWeight: FontWeight.w600,
+              color: isDark ? ColorManager.darkTextSecondary : const Color(0xFF475569),
+              fontFamily: 'Inter',
             ),
-            Positioned(
-              left: 42,
-              right: 12,
-              top: 0,
-              bottom: 0,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: EdgeInsets.only(top: hasText ? 17.0 : 0.0),
-                  child: Text(
-                    hasText ? controller.text : 'DD/MM/YYYY',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      color: hasText ? textColor : mutedColor,
-                      fontFamily: 'Inter',
+          ),
+        ),
+        Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: () => _pickDate(context),
+            borderRadius: BorderRadius.circular(10),
+            child: Container(
+              height: 44,
+              decoration: BoxDecoration(
+                color: surfaceBg,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: lineColor, width: 1.1),
+              ),
+              child: Stack(
+                children: [
+                  const Positioned(
+                    left: 11,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: Icon(
+                        Icons.calendar_today_rounded,
+                        size: 17,
+                        color: ColorManager.dashboardGreen,
+                      ),
                     ),
                   ),
-                ),
+                  Positioned(
+                    left: 36,
+                    right: 10,
+                    top: 0,
+                    bottom: 0,
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        hasText ? controller.text : 'DD/MM/YYYY',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: hasText ? textColor : mutedColor,
+                          fontFamily: 'Inter',
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            Positioned(
-              left: 42,
-              top: 7,
-              right: 12,
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 11.0,
-                  fontWeight: FontWeight.w700,
-                  color: mutedColor,
-                  fontFamily: 'Inter',
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
-      ),
+      ],
     );
   }
 }
