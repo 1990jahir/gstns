@@ -132,3 +132,55 @@ class BalanceSheetReportModel {
 
   bool get isBalanced => (totalLiabilities - totalAssets).abs() < 0.01;
 }
+
+/// Direction of TDS deduction matching GSTSOF TDS Reports tabs.
+enum TdsType { payable, receivable }
+
+/// Single TDS register entry matching all web columns:
+/// Date, Voucher No, Branch, Party Name, Invoice No, Section, Base Amount, Rate %, TDS Amount, Status.
+class TdsReportEntryModel {
+  final int slNo;
+  final TdsType type;
+  final String date;
+  final String voucherNo;
+  final String branch;
+  final String partyName;
+  final String pan;
+  final String invoiceNo;
+  final String section;
+  final double baseAmount;
+  final double ratePercent;
+  final double tdsAmount;
+  final String status;
+
+  const TdsReportEntryModel({
+    required this.slNo,
+    required this.type,
+    required this.date,
+    required this.voucherNo,
+    required this.branch,
+    required this.partyName,
+    required this.pan,
+    required this.invoiceNo,
+    required this.section,
+    required this.baseAmount,
+    required this.ratePercent,
+    required this.tdsAmount,
+    required this.status,
+  });
+}
+
+/// Aggregated TDS summary totals matching the 3 KPI buckets on GSTSOF web.
+class TdsReportSummary {
+  final double payablePending;
+  final double payableDeposited;
+  final double receivableAdvanceTax;
+
+  const TdsReportSummary({
+    required this.payablePending,
+    required this.payableDeposited,
+    required this.receivableAdvanceTax,
+  });
+
+  double get totalPayable => payablePending + payableDeposited;
+}
