@@ -58,7 +58,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       GlobalLoader.hide(context);
 
       if (success) {
-        context.showSnackBar('Successfully signed in as ${_clientEmailController.text}');
+        final msg = ref.read(authNotifierProvider).statusMessage;
+        context.showSnackBar(
+          (msg != null && msg.isNotEmpty)
+              ? msg
+              : 'Successfully signed in as ${_clientEmailController.text}',
+        );
         context.go(AppRouter.dashboard);
       } else {
         final errorMsg = ref.read(authNotifierProvider).errorMessage ?? 'Login failed';
@@ -78,7 +83,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       GlobalLoader.hide(context);
 
       if (success) {
-        context.showSnackBar('Partner authentication successful!');
+        final msg = ref.read(authNotifierProvider).statusMessage;
+        context.showSnackBar(
+          (msg != null && msg.isNotEmpty)
+              ? msg
+              : 'Partner authentication successful!',
+        );
         context.go(AppRouter.dashboard);
       } else {
         final errorMsg = ref.read(authNotifierProvider).errorMessage ?? 'Partner login failed';

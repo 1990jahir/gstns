@@ -49,10 +49,10 @@ class OtpVerifyRequest {
 @JsonSerializable()
 class Company {
   final int id;
-  final String name;
+  final String? name;
   final String? gstin;
 
-  Company({required this.id, required this.name, this.gstin});
+  Company({required this.id, this.name, this.gstin});
 
   factory Company.fromJson(Map<String, dynamic> json) => _$CompanyFromJson(json);
   Map<String, dynamic> toJson() => _$CompanyToJson(this);

@@ -1,5 +1,24 @@
 // Models for Registration OTP & Sign-up Flow per GSTSOF API Specification v1.1
 
+/// Response from POST /api/v1/register/check (`data.available`)
+class RegisterCheckData {
+  final Map<String, bool> available;
+
+  const RegisterCheckData({required this.available});
+
+  bool isAvailable(String field) => available[field] ?? true;
+  bool get allAvailable => available.values.every((v) => v);
+
+  factory RegisterCheckData.fromJson(Map<String, dynamic> json) {
+    final map = (json['available'] as Map?) ?? json;
+    final parsed = <String, bool>{};
+    map.forEach((k, v) {
+      if (v is bool) parsed[k.toString()] = v;
+    });
+    return RegisterCheckData(available: parsed);
+  }
+}
+
 /// Response from POST /api/v1/register/otp/send
 class RegisterOtpSendData {
   final String otpSessionToken;

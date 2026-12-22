@@ -41,7 +41,7 @@ Map<String, dynamic> _$OtpVerifyRequestToJson(OtpVerifyRequest instance) =>
 
 Company _$CompanyFromJson(Map<String, dynamic> json) => Company(
   id: (json['id'] as num).toInt(),
-  name: json['name'] as String,
+  name: json['name'] as String?,
   gstin: json['gstin'] as String?,
 );
 
