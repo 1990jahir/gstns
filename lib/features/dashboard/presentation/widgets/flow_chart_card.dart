@@ -227,14 +227,20 @@ class _FlowChartCardState extends ConsumerState<FlowChartCard> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: months.map((month) {
                           final isLast = month == months.last;
-                          return Text(
-                            month,
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: isLast ? FontWeight.bold : FontWeight.normal,
-                              color: isLast
-                                  ? (isDark ? Colors.white : const Color(0xFF0F172A))
-                                  : const Color(0xFF94A3B8),
+                          return Expanded(
+                            child: Center(
+                              child: Text(
+                                month,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 9.5,
+                                  fontWeight: isLast ? FontWeight.bold : FontWeight.normal,
+                                  color: isLast
+                                      ? (isDark ? Colors.white : const Color(0xFF0F172A))
+                                      : const Color(0xFF94A3B8),
+                                ),
+                              ),
                             ),
                           );
                         }).toList(),

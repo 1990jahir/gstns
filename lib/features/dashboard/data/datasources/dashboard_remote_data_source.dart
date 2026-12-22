@@ -38,14 +38,14 @@ class DashboardRemoteDataSource {
   }
 
   Future<ApiResponse<DashboardChartDto>> getChart({
-    String range = '12M',
+    String range = '12m',
     String? financialYear,
     int? branchId,
   }) async {
     try {
       final response = await _dio.get(
         ApiEndpoints.dashboardChart,
-        queryParameters: {'range': range},
+        queryParameters: {'range': range.trim().toLowerCase()},
         options: _contextOptions(financialYear, branchId),
       );
       return ApiResponseHandler.instance.handleResponse<DashboardChartDto>(
@@ -65,7 +65,7 @@ class DashboardRemoteDataSource {
     try {
       final response = await _dio.get(
         ApiEndpoints.dashboardIncomeExpense,
-        queryParameters: {'period': period},
+        queryParameters: {'period': _normalizeIncomeExpensePeriod(period)},
         options: _contextOptions(financialYear, branchId),
       );
       return ApiResponseHandler.instance.handleResponse<DashboardIncomeExpenseDto>(
@@ -76,6 +76,15 @@ class DashboardRemoteDataSource {
     } catch (e) {
       throw ApiErrorHandler.instance.handleError(e);
     }
+  }
+
+  String _normalizeIncomeExpensePeriod(String raw) {
+    final p = raw.trim().toLowerCase();
+    if (p == 'last_month') return 'last_month';
+    if (p == 'this_year' || p == 'this_fy' || p == 'fy' || p == 'this_quarter') {
+      return 'this_year';
+    }
+    return 'this_month';
   }
 
   Future<ApiResponse<List<RecentActivityItemDto>>> getRecentActivity({

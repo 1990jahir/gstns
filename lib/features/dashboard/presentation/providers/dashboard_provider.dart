@@ -611,9 +611,8 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
       case 'Last Month':
         return 'last_month';
       case 'This Quarter':
-        return 'this_quarter';
       case 'This Financial Year':
-        return 'this_fy';
+        return 'this_year';
       default:
         return 'this_month';
     }

@@ -234,31 +234,47 @@ class DashboardChartDto {
         .map((v) => ((v / maxVal).clamp(0.04, 0.95)).toDouble())
         .toList();
 
-    final lastLabel = labels.isNotEmpty ? labels.last : range;
-    final lastSale = sale.isNotEmpty ? sale.last : 0.0;
-    final lastPurchase = purchase.isNotEmpty ? purchase.last : 0.0;
-    final lastCn = cn.isNotEmpty ? cn.last : 0.0;
-    final lastGp = grossProfitLoss.isNotEmpty
-        ? grossProfitLoss.last
-        : DashboardGrossProfitLossItem(
-            value: lastSale - lastPurchase,
-            percentage: lastSale > 0 ? ((lastSale - lastPurchase) / lastSale) * 100 : 0,
-            type: (lastSale - lastPurchase) >= 0 ? 'profit' : 'loss',
-          );
+    // Pick the latest period with activity (future months in FY return 0) so the card highlights active data.
+    var activeIdx = labels.isNotEmpty ? labels.length - 1 : 0;
+    for (var i = labels.length - 1; i >= 0; i--) {
+      final sVal = i < sale.length ? sale[i] : 0.0;
+      final pVal = i < purchase.length ? purchase[i] : 0.0;
+      final cVal = i < cn.length ? cn[i] : 0.0;
+      if (sVal != 0 || pVal != 0 || cVal != 0) {
+        activeIdx = i;
+        break;
+      }
+    }
 
-    final badgePrefix = lastGp.type.toLowerCase() == 'loss' ? 'Loss' : 'Profit';
+    final activeLabel = labels.isNotEmpty ? labels[activeIdx] : range;
+    final activeSale = activeIdx < sale.length ? sale[activeIdx] : 0.0;
+    final activePurchase = activeIdx < purchase.length ? purchase[activeIdx] : 0.0;
+    final activeCn = activeIdx < cn.length ? cn[activeIdx] : 0.0;
+    final activeGp = activeIdx < grossProfitLoss.length
+        ? grossProfitLoss[activeIdx]
+        : (grossProfitLoss.isNotEmpty
+            ? grossProfitLoss.last
+            : DashboardGrossProfitLossItem(
+                value: activeSale - activePurchase,
+                percentage: activeSale > 0
+                    ? ((activeSale - activePurchase) / activeSale) * 100
+                    : 0,
+                type: (activeSale - activePurchase) >= 0 ? 'profit' : 'loss',
+              ));
+
+    final badgePrefix = activeGp.type.toLowerCase() == 'loss' ? 'Loss' : 'Profit';
     return (
       months: labels.isEmpty ? const ['No Data'] : labels,
       salePoints: sale.isEmpty ? const [0.1] : norm(sale),
       purchasePoints: purchase.isEmpty ? const [0.1] : norm(purchase),
       creditPoints: cn.isEmpty ? const [0.05] : norm(cn),
       detail: FlowDetailModel(
-        periodLabel: lastLabel,
-        profitBadge: '$badgePrefix ${lastGp.percentage.toStringAsFixed(2)}%',
-        saleAmount: formatDetailedInr(lastSale),
-        purchaseAmount: formatDetailedInr(lastPurchase),
-        creditNoteAmount: formatDetailedInr(lastCn),
-        grossProfitAmount: formatDetailedInr(lastGp.value),
+        periodLabel: activeLabel,
+        profitBadge: '$badgePrefix ${activeGp.percentage.abs().toStringAsFixed(2)}%',
+        saleAmount: formatDetailedInr(activeSale),
+        purchaseAmount: formatDetailedInr(activePurchase),
+        creditNoteAmount: formatDetailedInr(activeCn),
+        grossProfitAmount: formatDetailedInr(activeGp.value),
       ),
     );
   }
