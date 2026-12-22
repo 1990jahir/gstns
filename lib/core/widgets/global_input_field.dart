@@ -208,8 +208,6 @@ class _GlobalInputFieldState extends State<GlobalInputField> {
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isFocused = _focusNode.hasFocus;
-    final hasText = _effectiveController.text.isNotEmpty;
-    final isFloating = isFocused || hasText;
 
     final surfaceBg = widget.backgroundColor ?? widget.fillColor ?? (isDark ? ColorManager.darkCardSurface : Colors.white);
     final lineColor = isDark ? ColorManager.darkBorderColor : ColorManager.lightBorder;
@@ -235,30 +233,49 @@ class _GlobalInputFieldState extends State<GlobalInputField> {
         ? (widget.suffixWidth > 0 ? widget.suffixWidth : 42.0)
         : 0.0;
 
-    final double contentLeft = hasPrefixIcon ? 42.0 : 14.0;
-    final double labelLeft = hasPrefixIcon ? 42.0 : 14.0;
+    final double contentLeft = hasPrefixIcon ? 36.0 : 12.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 2, bottom: 5),
+          child: Text(
+            widget.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.0,
+              fontWeight: FontWeight.w600,
+              color: isFocused
+                  ? brandColor
+                  : (effectiveValidationState == InputValidationState.error
+                      ? ColorManager.red
+                      : (isDark
+                          ? ColorManager.darkTextSecondary
+                          : const Color(0xFF475569))),
+              fontFamily: 'Inter',
+            ),
+          ),
+        ),
         AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
-          height: 56,
+          height: 44,
           decoration: BoxDecoration(
             color: surfaceBg,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(10),
             border: Border.all(
               color: borderColor,
-              width: isFocused || effectiveValidationState != InputValidationState.none ? 1.5 : 1.2,
+              width: isFocused || effectiveValidationState != InputValidationState.none ? 1.4 : 1.1,
             ),
             boxShadow: isFocused
                 ? [
                     BoxShadow(
-                      color: brandColor.withValues(alpha: isDark ? 0.25 : 0.15),
+                      color: brandColor.withValues(alpha: isDark ? 0.22 : 0.12),
                       blurRadius: 0,
-                      spreadRadius: 3,
+                      spreadRadius: 2.5,
                     ),
                   ]
                 : null,
@@ -269,13 +286,13 @@ class _GlobalInputFieldState extends State<GlobalInputField> {
               // Prefix Icon
               if (hasPrefixIcon)
                 Positioned(
-                  left: 14,
+                  left: 11,
                   top: 0,
                   bottom: 0,
                   child: Center(
                     child: Icon(
                       widget.prefixIcon,
-                      size: 20,
+                      size: 18,
                       color: isFocused ? brandColor : mutedColor,
                     ),
                   ),
@@ -284,19 +301,19 @@ class _GlobalInputFieldState extends State<GlobalInputField> {
               // TextField and optional prefix text
               Positioned(
                 left: contentLeft,
-                right: suffixChild != null ? (effectiveSuffixWidth + 12) : 14,
+                right: suffixChild != null ? (effectiveSuffixWidth + 10) : 12,
                 top: 0,
                 bottom: 0,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    if (hasPrefixText && isFloating) ...[
+                    if (hasPrefixText) ...[
                       Padding(
-                        padding: const EdgeInsets.only(top: 17.0, right: 6.0),
+                        padding: const EdgeInsets.only(right: 6.0),
                         child: Text(
                           widget.prefixText!,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 13.5,
                             fontWeight: FontWeight.w600,
                             color: mutedColor,
                             fontFamily: 'Inter',
@@ -305,62 +322,60 @@ class _GlobalInputFieldState extends State<GlobalInputField> {
                       ),
                     ],
                     Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(top: isFloating ? 17.0 : 0.0),
-                        child: Theme(
-                          data: Theme.of(context).copyWith(
-                            inputDecorationTheme: const InputDecorationTheme(
-                              filled: false,
-                              fillColor: Colors.transparent,
-                              focusColor: Colors.transparent,
-                              hoverColor: Colors.transparent,
-                            ),
-                            textSelectionTheme: TextSelectionThemeData(
-                              cursorColor: brandColor,
-                              selectionColor: brandColor.withValues(alpha: 0.20),
-                              selectionHandleColor: brandColor,
-                            ),
+                      child: Theme(
+                        data: Theme.of(context).copyWith(
+                          inputDecorationTheme: const InputDecorationTheme(
+                            filled: false,
+                            fillColor: Colors.transparent,
+                            focusColor: Colors.transparent,
+                            hoverColor: Colors.transparent,
                           ),
-                          child: TextField(
-                            controller: _effectiveController,
-                            focusNode: _focusNode,
-                            obscureText: widget.obscureText,
-                            keyboardType: widget.keyboardType,
-                            textCapitalization: widget.textCapitalization,
-                            inputFormatters: widget.inputFormatters,
-                            autofocus: widget.autofocus,
-                            textAlignVertical: TextAlignVertical.center,
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w600,
-                              color: textColor,
-                              fontFamily: 'Inter',
-                              letterSpacing: widget.textCapitalization == TextCapitalization.characters ? 0.6 : 0.0,
-                            ),
+                          textSelectionTheme: TextSelectionThemeData(
                             cursorColor: brandColor,
-                            decoration: InputDecoration(
-                              isDense: true,
-                              filled: false,
-                              fillColor: Colors.transparent,
-                              focusColor: Colors.transparent,
-                              hoverColor: Colors.transparent,
-                              hintText: isFloating ? widget.hintText : null,
-                              hintStyle: TextStyle(
-                                color: mutedColor.withValues(alpha: 0.6),
-                                fontSize: 14,
-                                fontFamily: 'Inter',
-                              ),
-                              contentPadding: EdgeInsets.zero,
-                              border: InputBorder.none,
-                              enabledBorder: InputBorder.none,
-                              focusedBorder: InputBorder.none,
-                              errorBorder: InputBorder.none,
-                              focusedErrorBorder: InputBorder.none,
-                              disabledBorder: InputBorder.none,
-                            ),
-                            onChanged: onChangedInternal,
-                            onEditingComplete: widget.onEditingComplete,
+                            selectionColor: brandColor.withValues(alpha: 0.20),
+                            selectionHandleColor: brandColor,
                           ),
+                        ),
+                        child: TextField(
+                          controller: _effectiveController,
+                          focusNode: _focusNode,
+                          obscureText: widget.obscureText,
+                          keyboardType: widget.keyboardType,
+                          textCapitalization: widget.textCapitalization,
+                          inputFormatters: widget.inputFormatters,
+                          autofocus: widget.autofocus,
+                          textAlignVertical: TextAlignVertical.center,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w600,
+                            color: textColor,
+                            fontFamily: 'Inter',
+                            letterSpacing: widget.textCapitalization == TextCapitalization.characters ? 0.5 : 0.0,
+                          ),
+                          cursorColor: brandColor,
+                          decoration: InputDecoration(
+                            isDense: true,
+                            filled: false,
+                            fillColor: Colors.transparent,
+                            focusColor: Colors.transparent,
+                            hoverColor: Colors.transparent,
+                            hintText: widget.hintText ?? 'Enter ${widget.label.replaceAll('*', '').trim()}',
+                            hintStyle: TextStyle(
+                              color: mutedColor.withValues(alpha: 0.65),
+                              fontSize: 13,
+                              fontWeight: FontWeight.w400,
+                              fontFamily: 'Inter',
+                            ),
+                            contentPadding: EdgeInsets.zero,
+                            border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
+                            errorBorder: InputBorder.none,
+                            focusedErrorBorder: InputBorder.none,
+                            disabledBorder: InputBorder.none,
+                          ),
+                          onChanged: onChangedInternal,
+                          onEditingComplete: widget.onEditingComplete,
                         ),
                       ),
                     ),
@@ -368,56 +383,25 @@ class _GlobalInputFieldState extends State<GlobalInputField> {
                 ),
               ),
 
-              // Animated Floating Label (constrained inside container bounds)
-              Positioned(
-                left: labelLeft,
-                right: suffixChild != null ? (effectiveSuffixWidth + 12) : 12,
-                top: isFloating ? 7 : 18,
-                child: IgnorePointer(
-                  child: AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 160),
-                    curve: Curves.easeOut,
-                    style: TextStyle(
-                      fontSize: isFloating ? 11.0 : 14.5,
-                      fontWeight: isFloating ? FontWeight.w700 : FontWeight.w500,
-                      color: isFocused
-                          ? brandColor
-                          : (effectiveValidationState == InputValidationState.error
-                              ? ColorManager.red
-                              : mutedColor),
-                      fontFamily: 'Inter',
-                    ),
-                    child: Text(
-                      widget.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ),
-              ),
-
               // Right-aligned Suffix Widget (Verify chip, Eye toggle)
               if (suffixChild != null)
                 Positioned(
-                  right: 8,
+                  right: 6,
                   top: 0,
                   bottom: 0,
                   child: Center(
                     child: suffixChild,
                   ),
                 ),
-
-              // Optional bottom widget (e.g. password strength meter)
-              if (widget.bottomWidget != null)
-                Positioned(
-                  left: labelLeft,
-                  right: 14,
-                  bottom: 4,
-                  child: widget.bottomWidget!,
-                ),
             ],
           ),
         ),
+
+        // Optional bottom widget (e.g. password strength meter)
+        if (widget.bottomWidget != null) ...[
+          const SizedBox(height: 6),
+          widget.bottomWidget!,
+        ],
 
         // Helper or Error Message
         if (effectiveMessageText != null && effectiveMessageText.isNotEmpty) ...[

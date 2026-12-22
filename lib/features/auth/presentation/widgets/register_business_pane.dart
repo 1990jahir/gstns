@@ -92,7 +92,7 @@ class _RegisterBusinessPaneState extends State<RegisterBusinessPane> {
                       messageText: widget.gstinErrorMessage,
                       isMessageOk: widget.isGstinMessageOk,
                       suffixWidget: SizedBox(
-                        height: 34,
+                        height: 30,
                         child: ElevatedButton(
                           onPressed: widget.isVerifyingGstin ||
                                   widget.gstinController.text.trim().length < 15

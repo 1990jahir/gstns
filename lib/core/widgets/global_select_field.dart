@@ -99,7 +99,6 @@ class _GlobalSelectFieldState extends State<GlobalSelectField> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final currentValue = widget.value;
     final hasSelection = !_isPlaceholder(currentValue);
-    final isFloating = hasSelection || _isOpen;
     final hasError = fieldState != null && fieldState.hasError;
 
     final surfaceBg = widget.backgroundColor ??
@@ -118,7 +117,7 @@ class _GlobalSelectFieldState extends State<GlobalSelectField> {
         : (_isOpen ? brandColor : lineColor);
 
     final hasPrefixIcon = widget.prefixIcon != null;
-    final double contentLeft = hasPrefixIcon ? 42.0 : 14.0;
+    final double contentLeft = hasPrefixIcon ? 36.0 : 12.0;
 
     final displayText = hasSelection
         ? (widget.itemLabelBuilder?.call(currentValue!) ?? currentValue!)
@@ -128,28 +127,48 @@ class _GlobalSelectFieldState extends State<GlobalSelectField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 2, bottom: 5),
+          child: Text(
+            widget.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12.0,
+              fontWeight: FontWeight.w600,
+              color: _isOpen
+                  ? brandColor
+                  : (hasError
+                      ? ColorManager.red
+                      : (isDark
+                          ? ColorManager.darkTextSecondary
+                          : const Color(0xFF475569))),
+              fontFamily: 'Inter',
+            ),
+          ),
+        ),
         Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: () => _openPicker(fieldState),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(10),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               curve: Curves.easeOut,
-              height: 56,
+              height: 44,
               decoration: BoxDecoration(
                 color: surfaceBg,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(10),
                 border: Border.all(
                   color: borderColor,
-                  width: _isOpen || hasError ? 1.5 : 1.2,
+                  width: _isOpen || hasError ? 1.4 : 1.1,
                 ),
                 boxShadow: _isOpen
                     ? [
                         BoxShadow(
-                          color: brandColor.withValues(alpha: isDark ? 0.25 : 0.15),
+                          color: brandColor.withValues(alpha: isDark ? 0.22 : 0.12),
                           blurRadius: 0,
-                          spreadRadius: 3,
+                          spreadRadius: 2.5,
                         ),
                       ]
                     : null,
@@ -158,62 +177,40 @@ class _GlobalSelectFieldState extends State<GlobalSelectField> {
                 children: [
                   if (hasPrefixIcon)
                     Positioned(
-                      left: 14,
+                      left: 11,
                       top: 0,
                       bottom: 0,
                       child: Center(
                         child: Icon(
                           widget.prefixIcon,
-                          size: 20,
+                          size: 18,
                           color: _isOpen ? brandColor : mutedColor,
                         ),
                       ),
                     ),
                   Positioned(
                     left: contentLeft,
-                    right: 36,
+                    right: 32,
                     top: 0,
                     bottom: 0,
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Padding(
-                        padding: EdgeInsets.only(top: isFloating ? 17.0 : 0.0),
-                        child: Text(
-                          displayText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: hasSelection ? 14.5 : 14.0,
-                            fontWeight:
-                                hasSelection ? FontWeight.w600 : FontWeight.w500,
-                            color: hasSelection ? textColor : mutedColor,
-                            fontFamily: 'Inter',
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  if (isFloating)
-                    Positioned(
-                      left: contentLeft,
-                      top: 7,
-                      right: 36,
                       child: Text(
-                        widget.label,
+                        displayText,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 11.0,
-                          fontWeight: FontWeight.w700,
-                          color: _isOpen
-                              ? brandColor
-                              : (hasError ? ColorManager.red : mutedColor),
+                          fontSize: 13.5,
+                          fontWeight:
+                              hasSelection ? FontWeight.w600 : FontWeight.w400,
+                          color: hasSelection ? textColor : mutedColor,
                           fontFamily: 'Inter',
                         ),
                       ),
                     ),
+                  ),
                   Positioned(
-                    right: 10,
+                    right: 8,
                     top: 0,
                     bottom: 0,
                     child: Center(
@@ -222,7 +219,7 @@ class _GlobalSelectFieldState extends State<GlobalSelectField> {
                         duration: const Duration(milliseconds: 180),
                         child: Icon(
                           Icons.keyboard_arrow_down_rounded,
-                          size: 21,
+                          size: 20,
                           color: _isOpen ? brandColor : mutedColor,
                         ),
                       ),

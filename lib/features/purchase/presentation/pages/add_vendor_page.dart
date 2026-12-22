@@ -158,17 +158,15 @@ class _AddVendorPageState extends State<AddVendorPage> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 2.0),
-                        child: SizedBox(
-                          height: 48,
-                          child: ElevatedButton(
-                            onPressed: _isLookingUpGstin ? null : _onVerifyGstin,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: ColorManager.primaryGreen,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              padding: const EdgeInsets.symmetric(horizontal: 14),
-                            ),
+                      SizedBox(
+                        height: 44,
+                        child: ElevatedButton(
+                          onPressed: _isLookingUpGstin ? null : _onVerifyGstin,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: ColorManager.primaryGreen,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            padding: const EdgeInsets.symmetric(horizontal: 14),
+                          ),
                             child: _isLookingUpGstin
                                 ? const SizedBox(
                                     width: 18,
@@ -176,7 +174,6 @@ class _AddVendorPageState extends State<AddVendorPage> {
                                     child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                                   )
                                 : const Text('Autofill', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                          ),
                         ),
                       ),
                     ],
