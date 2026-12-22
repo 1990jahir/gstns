@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
+import '../providers/profile_settings_provider.dart';
 
 /// Modern Fintech Profile Hero Card with verified badge, role pill, contact strip,
-/// and quick Edit action matching the GSTSOF dashboard visual language.
-class ProfileHeaderCard extends StatelessWidget {
+/// uploaded photo sync, and quick Edit action matching the GSTSOF dashboard visual language.
+class ProfileHeaderCard extends ConsumerWidget {
   const ProfileHeaderCard({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final photoBytes = ref.watch(profileSettingsNotifierProvider.select((s) => s.photoBytes));
+    final initials = ref.watch(profileSettingsNotifierProvider.select((s) => s.initials));
     return Container(
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -61,17 +65,21 @@ class ProfileHeaderCard extends StatelessWidget {
                             color: Colors.white,
                             shape: BoxShape.circle,
                           ),
-                          child: const CircleAvatar(
+                          child: CircleAvatar(
                             radius: 28,
                             backgroundColor: ColorManager.dashboardGreenDark,
-                            child: Text(
-                              'SB',
-                              style: TextStyle(
-                                fontSize: 19,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                              ),
-                            ),
+                            backgroundImage:
+                                photoBytes != null ? MemoryImage(photoBytes) : null,
+                            child: photoBytes == null
+                                ? Text(
+                                    initials,
+                                    style: const TextStyle(
+                                      fontSize: 19,
+                                      fontWeight: FontWeight.w800,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : null,
                           ),
                         ),
                         Positioned(

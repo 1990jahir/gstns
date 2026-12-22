@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/string_manager.dart';
@@ -41,6 +42,8 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     {'title': StringManager.apiCallHistoryTab, 'subtitle': StringManager.apiCallHistorySubtitle, 'icon': Icons.history_rounded},
   ];
 
+  final ImagePicker _imagePicker = ImagePicker();
+
   @override
   void dispose() {
     _firstNameController.dispose();
@@ -51,9 +54,192 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
     super.dispose();
   }
 
+  Future<void> _pickPhoto(ImageSource source, {bool isCompanyLogo = false}) async {
+    try {
+      final XFile? picked = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 800,
+        maxHeight: 800,
+        imageQuality: 85,
+      );
+      if (picked == null || !mounted) return;
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+      if (isCompanyLogo) {
+        context.showSnackBar('Company logo "${picked.name}" selected');
+        return;
+      }
+      await ref
+          .read(profileSettingsNotifierProvider.notifier)
+          .setProfilePhoto(bytes, picked.name);
+      if (!mounted) return;
+      context.showSnackBar('Profile photo updated (${picked.name})');
+    } catch (_) {
+      if (!mounted) return;
+      context.showSnackBar('Unable to access image picker on this device', isError: true);
+    }
+  }
+
+  void _openPhotoSourceSheet({bool isCompanyLogo = false}) {
+    final isDark = context.theme.brightness == Brightness.dark;
+    final hasExisting = !isCompanyLogo &&
+        ref.read(profileSettingsNotifierProvider).photoBytes != null;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        decoration: BoxDecoration(
+          color: isDark ? ColorManager.darkCard : Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+        ),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 38,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? ColorManager.darkBorder
+                        : const Color(0xFFCBD5E1),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                isCompanyLogo ? 'Upload Company Logo' : 'Update Profile Photo',
+                style: getBoldStyle(
+                  fontSize: FontManager.s16,
+                  color: isDark
+                      ? ColorManager.darkTextPrimary
+                      : const Color(0xFF0F172A),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Choose an image from your gallery or take a new photo.',
+                style: getRegularStyle(
+                  fontSize: FontManager.s12,
+                  color: isDark
+                      ? ColorManager.darkTextSecondary
+                      : const Color(0xFF64748B),
+                ),
+              ),
+              const SizedBox(height: 14),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: ColorManager.dashboardGreen.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.photo_library_outlined,
+                    color: ColorManager.dashboardGreen,
+                  ),
+                ),
+                title: Text(
+                  'Choose from Gallery',
+                  style: getSemiBoldStyle(
+                    fontSize: FontManager.s14,
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  ),
+                ),
+                subtitle: const Text('JPG, PNG or WEBP up to 5 MB'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickPhoto(ImageSource.gallery, isCompanyLogo: isCompanyLogo);
+                },
+              ),
+              const SizedBox(height: 4),
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                leading: Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2563EB).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: const Icon(
+                    Icons.camera_alt_outlined,
+                    color: Color(0xFF2563EB),
+                  ),
+                ),
+                title: Text(
+                  'Take a Photo',
+                  style: getSemiBoldStyle(
+                    fontSize: FontManager.s14,
+                    color: isDark ? Colors.white : const Color(0xFF0F172A),
+                  ),
+                ),
+                subtitle: const Text('Use device camera'),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _pickPhoto(ImageSource.camera, isCompanyLogo: isCompanyLogo);
+                },
+              ),
+              if (hasExisting) ...[
+                const SizedBox(height: 4),
+                ListTile(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  leading: Container(
+                    padding: const EdgeInsets.all(9),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFDC2626).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.delete_outline_rounded,
+                      color: Color(0xFFDC2626),
+                    ),
+                  ),
+                  title: Text(
+                    'Remove Current Photo',
+                    style: getSemiBoldStyle(
+                      fontSize: FontManager.s14,
+                      color: const Color(0xFFDC2626),
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    ref
+                        .read(profileSettingsNotifierProvider.notifier)
+                        .clearProfilePhoto();
+                    context.showSnackBar('Profile photo removed');
+                  },
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   void _onSave() {
+    ref.read(profileSettingsNotifierProvider.notifier).updateField(
+          firstName: _firstNameController.text.trim(),
+          lastName: _lastNameController.text.trim(),
+          email: _emailController.text.trim(),
+          mobile: _mobileController.text.trim(),
+          dob: _dobController.text.trim(),
+        );
     GlobalLoader.show(context, message: 'Saving settings...');
-    Future.delayed(const Duration(seconds: 1), () {
+    Future.delayed(const Duration(milliseconds: 600), () {
       if (!mounted) return;
       GlobalLoader.hide(context);
       context.showSnackBar('Settings updated successfully!');
@@ -61,12 +247,14 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
   }
 
   Widget _buildActiveCategoryBody(int index, bool isDark) {
+    final settingsState = ref.watch(profileSettingsNotifierProvider);
+    final settingsNotifier = ref.read(profileSettingsNotifierProvider.notifier);
     switch (index) {
       case 1:
         return CompanySettingsForm(
           onSave: _onSave,
           onCancel: () => context.showSnackBar('Cancelled'),
-          onUploadLogo: () => context.showSnackBar('Select logo image'),
+          onUploadLogo: () => _openPhotoSourceSheet(isCompanyLogo: true),
           isDark: isDark,
         );
       case 2:
@@ -171,10 +359,23 @@ class _ProfileSettingsPageState extends ConsumerState<ProfileSettingsPage> {
           emailController: _emailController,
           mobileController: _mobileController,
           dobController: _dobController,
+          photoBytes: settingsState.photoBytes,
+          selectedGender: settingsState.gender,
+          selectedLanguage: settingsState.language,
+          selectedTimeZone: settingsState.timeZone,
+          onGenderChanged: (v) {
+            if (v != null) settingsNotifier.updateField(gender: v);
+          },
+          onLanguageChanged: (v) {
+            if (v != null) settingsNotifier.updateField(language: v);
+          },
+          onTimeZoneChanged: (v) {
+            if (v != null) settingsNotifier.updateField(timeZone: v);
+          },
           onSave: _onSave,
           onCancel: () => context.showSnackBar('Cancelled'),
-          onUploadPhoto: () => context.showSnackBar('Upload photo clicked'),
-          onChangeMobile: () => context.showSnackBar('Change mobile clicked'),
+          onUploadPhoto: () => _openPhotoSourceSheet(),
+          onChangeMobile: () => context.showSnackBar('OTP verification required to change mobile'),
           isDark: isDark,
         );
     }
