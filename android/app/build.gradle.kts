@@ -7,8 +7,8 @@ plugins {
 
 android {
     namespace = "com.gsts.gstsof"
-    compileSdk = 34
-    buildToolsVersion = "34.0.0"
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
