@@ -390,7 +390,16 @@ class _GlobalInputFieldState extends State<GlobalInputField> {
                   top: 0,
                   bottom: 0,
                   child: Center(
-                    child: suffixChild,
+                    child: IconButtonTheme(
+                      data: IconButtonThemeData(
+                        style: IconButton.styleFrom(
+                          minimumSize: const Size(36, 36),
+                          padding: const EdgeInsets.all(6),
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                      child: suffixChild,
+                    ),
                   ),
                 ),
             ],

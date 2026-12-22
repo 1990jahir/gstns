@@ -182,11 +182,15 @@ class CreateInvoiceSummaryHero extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 3),
-                    AnimatedAmountText(
-                      amount: totals.grandTotal,
-                      style: getBoldStyle(
-                        fontSize: FontManager.s24,
-                        color: ColorManager.dashboardGreen,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: AnimatedAmountText(
+                        amount: totals.grandTotal,
+                        style: getBoldStyle(
+                          fontSize: FontManager.s24,
+                          color: ColorManager.dashboardGreen,
+                        ),
                       ),
                     ),
                   ],

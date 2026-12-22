@@ -123,11 +123,15 @@ class CreateInvoicePartySection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              isInward ? 'Vendor Name *' : 'Customer Name *',
-              style: getMediumStyle(
-                fontSize: FontManager.s13,
-                color: isDark ? ColorManager.darkTextPrimary : const Color(0xFF334155),
+            Flexible(
+              child: Text(
+                isInward ? 'Vendor Name *' : 'Customer Name *',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: getMediumStyle(
+                  fontSize: FontManager.s13,
+                  color: isDark ? ColorManager.darkTextPrimary : const Color(0xFF334155),
+                ),
               ),
             ),
             InkWell(
@@ -259,13 +263,18 @@ class CreateInvoicePartySection extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(
-              'Shipping address same as billing',
-              style: getMediumStyle(
-                fontSize: FontManager.s13,
-                color: isDark ? ColorManager.darkTextSecondary : const Color(0xFF475569),
+            Expanded(
+              child: Text(
+                'Shipping address same as billing',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: getMediumStyle(
+                  fontSize: FontManager.s13,
+                  color: isDark ? ColorManager.darkTextSecondary : const Color(0xFF475569),
+                ),
               ),
             ),
+            const SizedBox(width: 8),
             AppCompactSwitch(
               value: sameAsBilling,
               onChanged: onSameAsBillingChanged,

@@ -73,7 +73,7 @@ class DashboardNotificationsSheet extends ConsumerWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(18, 14, 14, 10),
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 10),
               child: Row(
                 children: [
                   Container(
@@ -95,17 +95,21 @@ class DashboardNotificationsSheet extends ConsumerWidget {
                       children: [
                         Row(
                           children: [
-                            Text(
-                              'Notifications',
-                              style: getBoldStyle(
-                                fontSize: FontManager.s16,
-                                color: isDark
-                                    ? Colors.white
-                                    : const Color(0xFF0F172A),
+                            Flexible(
+                              child: Text(
+                                'Notifications',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: getBoldStyle(
+                                  fontSize: FontManager.s15,
+                                  color: isDark
+                                      ? Colors.white
+                                      : const Color(0xFF0F172A),
+                                ),
                               ),
                             ),
                             if (unreadCount > 0) ...[
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 6),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 7,
@@ -118,7 +122,7 @@ class DashboardNotificationsSheet extends ConsumerWidget {
                                 child: Text(
                                   '$unreadCount new',
                                   style: const TextStyle(
-                                    fontSize: 10.5,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     color: Colors.white,
                                   ),
@@ -129,6 +133,8 @@ class DashboardNotificationsSheet extends ConsumerWidget {
                         ),
                         Text(
                           'GST alerts, payments & filing updates',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: getRegularStyle(
                             fontSize: 11.5,
                             color: isDark
@@ -140,14 +146,21 @@ class DashboardNotificationsSheet extends ConsumerWidget {
                     ),
                   ),
                   if (unreadCount > 0)
-                    TextButton(
-                      onPressed: notifier.markAllRead,
-                      child: const Text(
-                        'Mark all read',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          color: ColorManager.dashboardGreen,
+                    InkWell(
+                      onTap: notifier.markAllRead,
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                        child: const Text(
+                          'Mark all read',
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                            color: ColorManager.dashboardGreen,
+                          ),
                         ),
                       ),
                     ),
@@ -155,6 +168,11 @@ class DashboardNotificationsSheet extends ConsumerWidget {
                     IconButton(
                       onPressed: notifier.clearAll,
                       tooltip: 'Clear all',
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
+                      padding: EdgeInsets.zero,
                       icon: Icon(
                         Icons.delete_sweep_outlined,
                         size: 20,

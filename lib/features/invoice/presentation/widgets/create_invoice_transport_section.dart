@@ -249,7 +249,9 @@ class CreateInvoiceTransportSection extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            Row(
+            Wrap(
+              spacing: 14,
+              runSpacing: 6,
               children: [
                 _VehicleTypeRadio(
                   label: 'Regular',
@@ -257,7 +259,6 @@ class CreateInvoiceTransportSection extends StatelessWidget {
                   isDark: isDark,
                   onTap: () => onVehicleTypeChanged('Regular'),
                 ),
-                const SizedBox(width: 16),
                 _VehicleTypeRadio(
                   label: 'Over Dimensional Cargo',
                   selected: vehicleType == 'Over Dimensional Cargo',
@@ -266,7 +267,7 @@ class CreateInvoiceTransportSection extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
 
             // Transport Doc No. & Vehicle No. *
             GlobalInputField(

@@ -47,13 +47,18 @@ class IncomeExpenseSummaryCard extends ConsumerWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'Income vs Expense',
-                style: getBoldStyle(
-                  fontSize: FontManager.s16,
-                  color: isDark ? ColorManager.darkTextPrimary : const Color(0xFF0F172A),
+              Expanded(
+                child: Text(
+                  'Income vs Expense',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: getBoldStyle(
+                    fontSize: FontManager.s16,
+                    color: isDark ? ColorManager.darkTextPrimary : const Color(0xFF0F172A),
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               PopupMenuButton<String>(
                 onSelected: (period) {
                   ref.read(dashboardNotifierProvider.notifier).setIncomeExpensePeriod(period);

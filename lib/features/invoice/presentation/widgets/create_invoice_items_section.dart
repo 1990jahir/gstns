@@ -129,15 +129,23 @@ class CreateInvoiceItemsSection extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: ColorManager.dashboardGreen.withValues(alpha: 0.22)),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _FooterStat('Total Qty', totals.totalQuantity.toStringAsFixed(2), isDark),
-                _FooterStat('Discount', formatInr(totals.itemDiscount, includeSymbol: false), isDark),
-                _FooterStat('Tax', formatInr(totals.totalTax, includeSymbol: false), isDark),
-                _FooterStat('CESS', formatInr(totals.cessAmount, includeSymbol: false), isDark),
-                _FooterStat('Taxable', formatInr(totals.taxableAmount), isDark, highlight: true),
-              ],
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _FooterStat('Total Qty', totals.totalQuantity.toStringAsFixed(2), isDark),
+                  const SizedBox(width: 14),
+                  _FooterStat('Discount', formatInr(totals.itemDiscount, includeSymbol: false), isDark),
+                  const SizedBox(width: 14),
+                  _FooterStat('Tax', formatInr(totals.totalTax, includeSymbol: false), isDark),
+                  const SizedBox(width: 14),
+                  _FooterStat('CESS', formatInr(totals.cessAmount, includeSymbol: false), isDark),
+                  const SizedBox(width: 14),
+                  _FooterStat('Taxable', formatInr(totals.taxableAmount), isDark, highlight: true),
+                ],
+              ),
             ),
           ),
 
