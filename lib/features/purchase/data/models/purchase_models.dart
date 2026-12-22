@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../../core/network/models/party_api_models.dart';
+import '../../../dashboard/data/models/dashboard_api_models.dart';
 
-/// Model representing a Vendor matching the GSTSOF web table columns:
+/// Model representing a Vendor matching the GSTSOF web table columns and Apidog `PartyListItem`:
 /// SL. No, Action, Vendor Name, GSTIN, Phone/Mobile, Email, State, Payable Balance, Status
 class VendorModel {
+  final int? id;
   final int slNo;
   final String vendorName;
   final String tradeName;
@@ -15,6 +18,7 @@ class VendorModel {
   final String status;
 
   const VendorModel({
+    this.id,
     required this.slNo,
     required this.vendorName,
     required this.tradeName,
@@ -26,6 +30,40 @@ class VendorModel {
     required this.totalPayable,
     required this.status,
   });
+
+  factory VendorModel.fromPartyListItem(PartyListItemDto dto, int slNo) {
+    final displayStatus =
+        dto.status.toLowerCase() == 'inactive' ? 'Inactive' : 'Active';
+    return VendorModel(
+      id: dto.id,
+      slNo: slNo,
+      vendorName: dto.displayName.isNotEmpty ? dto.displayName : dto.name,
+      tradeName: dto.companyName?.isNotEmpty == true ? dto.companyName! : dto.name,
+      gstin: (dto.gstin != null && dto.gstin!.isNotEmpty) ? dto.gstin! : 'URP',
+      pan: dto.pan ?? '-',
+      phone: dto.mobile ?? '-',
+      email: dto.email ?? '-',
+      state: dto.state?.name ?? '-',
+      totalPayable: formatDetailedInr(dto.balanceDue),
+      status: displayStatus,
+    );
+  }
+
+  VendorModel copyWith({int? slNo, String? status}) {
+    return VendorModel(
+      id: id,
+      slNo: slNo ?? this.slNo,
+      vendorName: vendorName,
+      tradeName: tradeName,
+      gstin: gstin,
+      pan: pan,
+      phone: phone,
+      email: email,
+      state: state,
+      totalPayable: totalPayable,
+      status: status ?? this.status,
+    );
+  }
 }
 
 /// Model representing a Purchase Bill matching the GSTSOF web table columns:

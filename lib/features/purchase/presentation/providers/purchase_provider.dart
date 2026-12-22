@@ -9,45 +9,141 @@ export 'debit_notes_provider.dart';
 
 final purchaseRepositoryProvider = Provider((ref) => PurchaseRepository());
 
-final vendorsListProvider = Provider<List<VendorModel>>((ref) {
-  return const [
-    VendorModel(
-      slNo: 1,
-      vendorName: 'Tata Steel Downstream Products',
-      tradeName: 'Tata Steel Ltd',
-      gstin: '27AAACT2727Q1ZW',
-      pan: 'AAACT2727Q',
-      phone: '+91 98200 12345',
-      email: 'supplies@tatasteel.com',
-      state: 'Maharashtra (27)',
-      totalPayable: '₹ 3,20,000.00',
-      status: 'Active',
-    ),
-    VendorModel(
-      slNo: 2,
-      vendorName: 'Schneider Electric India Pvt Ltd',
-      tradeName: 'Schneider Electric',
-      gstin: '29AAACS4412E1ZZ',
-      pan: 'AAACS4412E',
-      phone: '+91 98800 67890',
-      email: 'procure@se.com',
-      state: 'Karnataka (29)',
-      totalPayable: '₹ 85,000.00',
-      status: 'Active',
-    ),
-    VendorModel(
-      slNo: 3,
-      vendorName: 'Larsen & Toubro Electrical',
-      tradeName: 'L&T Limited',
-      gstin: '27AAACL0149K1ZQ',
-      pan: 'AAACL0149K',
-      phone: '+91 99300 11223',
-      email: 'billing@larsentoubro.com',
-      state: 'Maharashtra (27)',
-      totalPayable: '₹ 1,12,000.00',
-      status: 'Active',
-    ),
-  ];
+final vendorsListProvider = StateProvider<List<VendorModel>>((ref) {
+  return PurchaseRepository.defaultFallbackVendors;
+});
+
+class VendorState {
+  final bool isLoading;
+  final String? errorMessage;
+  final String? statusMessage;
+  final bool isUsingFallback;
+
+  const VendorState({
+    this.isLoading = false,
+    this.errorMessage,
+    this.statusMessage,
+    this.isUsingFallback = false,
+  });
+
+  VendorState copyWith({
+    bool? isLoading,
+    String? errorMessage,
+    String? statusMessage,
+    bool? isUsingFallback,
+  }) {
+    return VendorState(
+      isLoading: isLoading ?? this.isLoading,
+      errorMessage: errorMessage,
+      statusMessage: statusMessage,
+      isUsingFallback: isUsingFallback ?? this.isUsingFallback,
+    );
+  }
+}
+
+class VendorNotifier extends StateNotifier<VendorState> {
+  final PurchaseRepository _repository;
+  final Ref _ref;
+
+  VendorNotifier(this._repository, this._ref) : super(const VendorState());
+
+  Future<void> refreshVendors({String? search, String? status}) async {
+    state = state.copyWith(isLoading: true, errorMessage: null, statusMessage: null);
+    final res = await _repository.fetchVendors(
+      search: search,
+      status: status,
+      perPage: _ref.read(vendorEntriesPerPageProvider),
+    );
+    if (res.isSuccess && res.data != null) {
+      if (!res.isFallback || _ref.read(vendorsListProvider).isEmpty) {
+        _ref.read(vendorsListProvider.notifier).state = res.data!;
+      }
+      state = state.copyWith(
+        isLoading: false,
+        statusMessage: res.message,
+        isUsingFallback: res.isFallback,
+      );
+    } else {
+      state = state.copyWith(isLoading: false, errorMessage: res.displayMessage);
+    }
+  }
+
+  Future<bool> createVendor(Map<String, dynamic> data) async {
+    state = state.copyWith(isLoading: true, errorMessage: null, statusMessage: null);
+    final res = await _repository.createVendor(data);
+    if (res.isSuccess) {
+      if (res.data != null) {
+        final existing = _ref.read(vendorsListProvider);
+        final party = res.data!;
+        final created = VendorModel(
+          id: party.id,
+          slNo: existing.length + 1,
+          vendorName: party.displayName.isNotEmpty
+              ? party.displayName
+              : (data['company_name'] ?? data['first_name'] ?? '').toString(),
+          tradeName: party.companyName ?? data['trade_name']?.toString() ?? '-',
+          gstin: party.gstin ?? data['gstin']?.toString() ?? 'URP',
+          pan: party.pan ?? data['pan']?.toString() ?? '-',
+          phone: party.mobile ?? data['mobile']?.toString() ?? '-',
+          email: party.email ?? data['email']?.toString() ?? '-',
+          state: data['state_name']?.toString() ?? 'Maharashtra',
+          totalPayable: '₹ 0.00',
+          status: party.status.toLowerCase() == 'inactive' ? 'Inactive' : 'Active',
+        );
+        _ref.read(vendorsListProvider.notifier).state = [created, ...existing];
+      }
+      state = state.copyWith(
+        isLoading: false,
+        statusMessage: res.message,
+        isUsingFallback: res.isFallback,
+      );
+      return true;
+    }
+    state = state.copyWith(isLoading: false, errorMessage: res.displayMessage);
+    return false;
+  }
+
+  Future<bool> toggleStatus(int id, {required bool active}) async {
+    state = state.copyWith(isLoading: true, errorMessage: null, statusMessage: null);
+    final res = await _repository.toggleVendorStatus(id, active: active);
+    if (res.isSuccess) {
+      final list = _ref.read(vendorsListProvider);
+      _ref.read(vendorsListProvider.notifier).state = [
+        for (final v in list)
+          if (v.id == id) v.copyWith(status: active ? 'Active' : 'Inactive') else v,
+      ];
+      state = state.copyWith(
+        isLoading: false,
+        statusMessage: res.message,
+        isUsingFallback: res.isFallback,
+      );
+      return true;
+    }
+    state = state.copyWith(isLoading: false, errorMessage: res.displayMessage);
+    return false;
+  }
+
+  Future<bool> deleteVendor(int id) async {
+    state = state.copyWith(isLoading: true, errorMessage: null, statusMessage: null);
+    final res = await _repository.deleteVendor(id);
+    if (res.isSuccess) {
+      final list = _ref.read(vendorsListProvider);
+      _ref.read(vendorsListProvider.notifier).state = list.where((v) => v.id != id).toList();
+      state = state.copyWith(
+        isLoading: false,
+        statusMessage: res.message,
+        isUsingFallback: res.isFallback,
+      );
+      return true;
+    }
+    state = state.copyWith(isLoading: false, errorMessage: res.displayMessage);
+    return false;
+  }
+}
+
+final vendorNotifierProvider = StateNotifierProvider<VendorNotifier, VendorState>((ref) {
+  final repository = ref.watch(purchaseRepositoryProvider);
+  return VendorNotifier(repository, ref);
 });
 
 // Search & Filter Providers for Vendors

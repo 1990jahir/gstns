@@ -70,15 +70,27 @@ class VendorsPage extends ConsumerWidget {
             hasActiveFilters: query.isNotEmpty,
             bottomPadding: 14,
             onSearchTap: () => _openFilterSheet(context, ref),
-            onRefreshTap: () => context.showSnackBar('Refreshing vendors...'),
+            onRefreshTap: () async {
+              await ref.read(vendorNotifierProvider.notifier).refreshVendors();
+              if (!context.mounted) return;
+              final st = ref.read(vendorNotifierProvider);
+              context.showSnackBar(
+                st.errorMessage ?? st.statusMessage ?? 'Vendors directory refreshed',
+                isError: st.errorMessage != null,
+              );
+            },
           ),
           Expanded(
             child: RefreshIndicator(
               color: ColorManager.primaryGreen,
               onRefresh: () async {
-                await Future.delayed(const Duration(milliseconds: 500));
+                await ref.read(vendorNotifierProvider.notifier).refreshVendors();
                 if (!context.mounted) return;
-                context.showSnackBar('Vendors directory refreshed');
+                final st = ref.read(vendorNotifierProvider);
+                context.showSnackBar(
+                  st.errorMessage ?? st.statusMessage ?? 'Vendors directory refreshed',
+                  isError: st.errorMessage != null,
+                );
               },
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/font_manager.dart';
@@ -7,16 +8,19 @@ import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/app_back_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
+import '../../../../core/widgets/global_loader.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
+import '../providers/purchase_provider.dart';
 
-/// Modern Add Vendor / Supplier Page with GSTIN auto-fill.
-class AddVendorPage extends StatefulWidget {
+/// Modern Add Vendor / Supplier Page with GSTIN auto-fill and live Apidog `/api/v1/vendors` API + fallback.
+class AddVendorPage extends ConsumerStatefulWidget {
   const AddVendorPage({super.key});
 
   @override
-  State<AddVendorPage> createState() => _AddVendorPageState();
+  ConsumerState<AddVendorPage> createState() => _AddVendorPageState();
 }
 
-class _AddVendorPageState extends State<AddVendorPage> {
+class _AddVendorPageState extends ConsumerState<AddVendorPage> {
   final _formKey = GlobalKey<FormState>();
 
   final _gstinController = TextEditingController();
@@ -49,7 +53,7 @@ class _AddVendorPageState extends State<AddVendorPage> {
     super.dispose();
   }
 
-  void _onVerifyGstin() {
+  Future<void> _onVerifyGstin() async {
     final gstin = _gstinController.text.trim().toUpperCase();
     if (gstin.length != 15) {
       context.showSnackBar('Please enter a 15-character GSTIN', isError: true);
@@ -57,24 +61,105 @@ class _AddVendorPageState extends State<AddVendorPage> {
     }
 
     setState(() => _isLookingUpGstin = true);
-    Future.delayed(const Duration(milliseconds: 900), () {
+    try {
+      final res = await ref.read(authRepositoryProvider).lookupAuthenticatedGstin(gstin);
       if (!mounted) return;
-      setState(() {
-        _isLookingUpGstin = false;
-        _vendorNameController.text = 'TATA STEEL LIMITED';
-        _tradeNameController.text = 'Tata Steel Downstream Products';
-        _panController.text = gstin.substring(2, 12);
-        _cityController.text = 'Mumbai';
-        _stateController.text = 'Maharashtra';
-      });
-      context.showSnackBar('Vendor details autofilled from GST Portal!');
-    });
+      setState(() => _isLookingUpGstin = false);
+
+      if (res.isSuccess && res.data != null) {
+        final data = res.data!;
+        setState(() {
+          _vendorNameController.text = data.effectiveCompanyName;
+          _tradeNameController.text = data.tradeName.isNotEmpty
+              ? data.tradeName
+              : data.effectiveCompanyName;
+          _panController.text =
+              data.pan.isNotEmpty ? data.pan : gstin.substring(2, 12);
+          if (data.address.line1.isNotEmpty) {
+            _addressController.text = data.address.line1;
+          }
+          if (data.address.city.isNotEmpty) {
+            _cityController.text = data.address.city;
+          }
+          if (data.address.state.isNotEmpty) {
+            _stateController.text = data.address.state;
+          }
+        });
+        context.showSnackBar(res.message);
+      } else {
+        context.showSnackBar(res.displayMessage, isError: true);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isLookingUpGstin = false);
+      context.showSnackBar(e.toString().replaceAll('ApiException: ', ''), isError: true);
+    }
   }
 
-  void _onSave() {
-    if (_formKey.currentState?.validate() ?? false) {
-      context.showSnackBar('Vendor "${_vendorNameController.text}" added successfully!');
+  Future<void> _onSave() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final gstin = _gstinController.text.trim().toUpperCase();
+    final fullName = _vendorNameController.text.trim();
+    final nameParts = fullName.split(RegExp(r'\s+'));
+    final firstName = nameParts.isNotEmpty ? nameParts.first : fullName;
+    final lastName = nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '-';
+
+    final payload = <String, dynamic>{
+      'gst_treatment_id': gstin.length == 15 ? 1 : 3,
+      'contact_type': 'business',
+      'first_name': firstName,
+      'last_name': lastName,
+      'company_name': fullName,
+      if (_tradeNameController.text.trim().isNotEmpty)
+        'trade_name': _tradeNameController.text.trim(),
+      if (gstin.isNotEmpty) 'gstin': gstin,
+      if (_panController.text.trim().isNotEmpty)
+        'pan': _panController.text.trim().toUpperCase(),
+      if (_emailController.text.trim().isNotEmpty)
+        'email': _emailController.text.trim(),
+      if (_phoneController.text.trim().isNotEmpty)
+        'mobile': _phoneController.text.trim(),
+      'state_name': _stateController.text.trim().isNotEmpty
+          ? _stateController.text.trim()
+          : 'Maharashtra',
+      'billing_address': {
+        'line1': _addressController.text.trim().isNotEmpty
+            ? _addressController.text.trim()
+            : 'Industrial Estate',
+        if (_cityController.text.trim().isNotEmpty)
+          'city': _cityController.text.trim(),
+        'place': _cityController.text.trim().isNotEmpty
+            ? _cityController.text.trim()
+            : (_stateController.text.trim().isNotEmpty
+                ? _stateController.text.trim()
+                : 'Mumbai'),
+        'state_id': 27,
+        'pincode': '400001',
+      },
+      'opening_balance': {
+        'amount': 0.0,
+        'type': 'cr',
+        'date': DateTime.now().toIso8601String().split('T').first,
+      },
+    };
+
+    GlobalLoader.show(context, message: 'Saving vendor...');
+    final ok = await ref.read(vendorNotifierProvider.notifier).createVendor(payload);
+    if (!mounted) return;
+    GlobalLoader.hide(context);
+
+    final st = ref.read(vendorNotifierProvider);
+    if (ok) {
+      context.showSnackBar(
+        st.statusMessage ?? 'Vendor "$fullName" added successfully!',
+      );
       context.pop();
+    } else {
+      context.showSnackBar(
+        st.errorMessage ?? 'Failed to add vendor',
+        isError: true,
+      );
     }
   }
 
