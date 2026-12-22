@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/router/app_router.dart';
 import '../../data/models/dashboard_models.dart';
 import '../../domain/repositories/dashboard_repository.dart';
 
@@ -485,4 +486,80 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
 
 final dashboardNotifierProvider = StateNotifierProvider<DashboardNotifier, DashboardState>((ref) {
   return DashboardNotifier();
+});
+
+class DashboardNotificationsNotifier extends StateNotifier<List<DashboardNotificationItem>> {
+  DashboardNotificationsNotifier() : super(_defaultNotifications);
+
+  static const List<DashboardNotificationItem> _defaultNotifications = [
+    DashboardNotificationItem(
+      id: 'notif-1',
+      title: 'GSTR-1 Filing Reminder',
+      message: 'Nov 2026 GSTR-1 return due soon. 5 outward invoices ready to prepare & file.',
+      timeAgo: '12m ago',
+      category: 'GST Filing',
+      isRead: false,
+      route: AppRouter.gstr1,
+    ),
+    DashboardNotificationItem(
+      id: 'notif-2',
+      title: 'Payment Credited • ₹ 48,500.00',
+      message: 'Received against INV-2026-002 from GE T&D India Limited via HDFC NEFT.',
+      timeAgo: '1h ago',
+      category: 'Payments',
+      isRead: false,
+      route: AppRouter.invoices,
+    ),
+    DashboardNotificationItem(
+      id: 'notif-3',
+      title: 'GSTR-2B Reconciliation Ready',
+      message: 'New supplier invoices fetched from GSTN. Match & claim eligible ITC.',
+      timeAgo: '3h ago',
+      category: 'Compliance',
+      isRead: false,
+      route: AppRouter.gstr2bReconcile,
+    ),
+    DashboardNotificationItem(
+      id: 'notif-4',
+      title: 'TDS Deposit Reminder (ITNS 281)',
+      message: 'Pending vendor TDS deduction of ₹ 9,500.00 under Sec 194J.',
+      timeAgo: 'Yesterday',
+      category: 'TDS Report',
+      isRead: true,
+      route: AppRouter.tdsReport,
+    ),
+    DashboardNotificationItem(
+      id: 'notif-5',
+      title: 'E-Way Bill Compliance',
+      message: 'Consignments above ₹ 50,000 require Part B transport & vehicle details.',
+      timeAgo: '2d ago',
+      category: 'E-Way Bill',
+      isRead: true,
+      route: AppRouter.ewayBills,
+    ),
+  ];
+
+  void markAsRead(String id) {
+    state = [
+      for (final item in state)
+        if (item.id == id) item.copyWith(isRead: true) else item,
+    ];
+  }
+
+  void markAllRead() {
+    state = [for (final item in state) item.copyWith(isRead: true)];
+  }
+
+  void clearAll() {
+    state = const [];
+  }
+
+  void restoreSample() {
+    state = _defaultNotifications;
+  }
+}
+
+final dashboardNotificationsProvider = StateNotifierProvider<
+    DashboardNotificationsNotifier, List<DashboardNotificationItem>>((ref) {
+  return DashboardNotificationsNotifier();
 });

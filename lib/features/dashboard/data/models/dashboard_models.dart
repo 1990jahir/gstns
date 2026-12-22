@@ -54,3 +54,36 @@ class FlowDetailModel {
     required this.grossProfitAmount,
   });
 }
+
+/// Notification entry surfaced in the Dashboard bell panel.
+class DashboardNotificationItem {
+  final String id;
+  final String title;
+  final String message;
+  final String timeAgo;
+  final String category;
+  final bool isRead;
+  final String? route;
+
+  const DashboardNotificationItem({
+    required this.id,
+    required this.title,
+    required this.message,
+    required this.timeAgo,
+    required this.category,
+    this.isRead = false,
+    this.route,
+  });
+
+  DashboardNotificationItem copyWith({bool? isRead}) {
+    return DashboardNotificationItem(
+      id: id,
+      title: title,
+      message: message,
+      timeAgo: timeAgo,
+      category: category,
+      isRead: isRead ?? this.isRead,
+      route: route,
+    );
+  }
+}

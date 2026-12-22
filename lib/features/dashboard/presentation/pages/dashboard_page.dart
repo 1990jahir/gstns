@@ -6,7 +6,10 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../profile/presentation/providers/profile_settings_provider.dart';
 import '../providers/dashboard_provider.dart';
+import '../widgets/dashboard_notifications_sheet.dart';
+import '../widgets/dashboard_search_sheet.dart';
 import '../widgets/flow_chart_card.dart';
 import '../widgets/income_expense_summary_card.dart';
 import '../widgets/overview_metrics_grid.dart';
@@ -23,6 +26,17 @@ class DashboardPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dashboardState = ref.watch(dashboardNotifierProvider);
+    final unreadNotifications = ref.watch(
+      dashboardNotificationsProvider.select(
+        (items) => items.where((n) => !n.isRead).length,
+      ),
+    );
+    final profilePhoto = ref.watch(
+      profileSettingsNotifierProvider.select((s) => s.photoBytes),
+    );
+    final profileInitials = ref.watch(
+      profileSettingsNotifierProvider.select((s) => s.initials),
+    );
     final isDark = context.theme.brightness == Brightness.dark;
     const fyOptions = ['FY 2026-27', 'FY 2025-26', 'FY 2024-25'];
 
@@ -117,7 +131,7 @@ class DashboardPage extends ConsumerWidget {
 
                     // Web Action Bar Right Icons: Search, Notifications Badge, Avatar
                     IconButton(
-                      onPressed: () => context.showSnackBar('Search opened'),
+                      onPressed: () => DashboardSearchSheet.show(context),
                       icon: Icon(
                         Icons.search_rounded,
                         color: isDark ? Colors.white : const Color(0xFF334155),
@@ -130,7 +144,7 @@ class DashboardPage extends ConsumerWidget {
                       children: [
                         IconButton(
                           onPressed: () =>
-                              context.showSnackBar('You have 3 notifications'),
+                              DashboardNotificationsSheet.show(context),
                           icon: Icon(
                             Icons.notifications_none_rounded,
                             color:
@@ -139,29 +153,32 @@ class DashboardPage extends ConsumerWidget {
                           ),
                           tooltip: 'Notifications',
                         ),
-                        Positioned(
-                          top: 7,
-                          right: 7,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 4.5,
-                              vertical: 2,
-                            ),
-                            decoration: const BoxDecoration(
-                              color: ColorManager.dashboardGreen,
-                              shape: BoxShape.circle,
-                            ),
-                            child: const Text(
-                              '3',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                height: 1,
+                        if (unreadNotifications > 0)
+                          Positioned(
+                            top: 7,
+                            right: 7,
+                            child: IgnorePointer(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4.5,
+                                  vertical: 2,
+                                ),
+                                decoration: const BoxDecoration(
+                                  color: ColorManager.dashboardGreen,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Text(
+                                  '$unreadNotifications',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.bold,
+                                    height: 1,
+                                  ),
+                                ),
                               ),
                             ),
                           ),
-                        ),
                       ],
                     ),
                     const SizedBox(width: 4),
@@ -181,15 +198,23 @@ class DashboardPage extends ConsumerWidget {
                           ),
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.white, width: 1.5),
+                          image: profilePhoto != null
+                              ? DecorationImage(
+                                  image: MemoryImage(profilePhoto),
+                                  fit: BoxFit.cover,
+                                )
+                              : null,
                         ),
                         alignment: Alignment.center,
-                        child: Text(
-                          'AS',
-                          style: getBoldStyle(
-                            fontSize: FontManager.s12,
-                            color: Colors.white,
-                          ),
-                        ),
+                        child: profilePhoto == null
+                            ? Text(
+                                profileInitials,
+                                style: getBoldStyle(
+                                  fontSize: FontManager.s12,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : null,
                       ),
                     ),
                   ],
