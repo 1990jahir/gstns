@@ -7,6 +7,7 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import '../../../../core/widgets/global_loader.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
@@ -263,6 +264,7 @@ class _AddVendorPageState extends ConsumerState<AddVendorPage> {
                       ),
                     ],
                   ),
+                  if (_isLookingUpGstin) const GstinLookupSkeletonCard(),
                   const SizedBox(height: 14),
                   GlobalInputField(
                     label: 'Vendor / Company Name *',

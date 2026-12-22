@@ -8,6 +8,7 @@ import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/global_filter_bottom_sheet.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/module_summary_card.dart';
@@ -17,10 +18,23 @@ import '../widgets/customer_card.dart';
 
 /// Dashboard-inspired Manage Customers Page featuring Forest Green header, overlapping KPI summary,
 /// GlobalFilterBottomSheet search, staggered card animations, and 100% web field parity.
-class CustomersPage extends ConsumerWidget {
+class CustomersPage extends ConsumerStatefulWidget {
   const CustomersPage({super.key});
 
-  void _openFilterSheet(BuildContext context, WidgetRef ref) {
+  @override
+  ConsumerState<CustomersPage> createState() => _CustomersPageState();
+}
+
+class _CustomersPageState extends ConsumerState<CustomersPage> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(
+      () => ref.read(customerNotifierProvider.notifier).refreshCustomers(),
+    );
+  }
+
+  void _openFilterSheet(BuildContext context) {
     GlobalFilterBottomSheet.show(
       context,
       title: 'Search & Filter Customers',
@@ -49,8 +63,9 @@ class CustomersPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final customerState = ref.watch(customerNotifierProvider);
     final customers = ref.watch(filteredCustomersProvider);
     final selectedType = ref.watch(customerTypeFilterProvider);
     final query = ref.watch(customerSearchQueryProvider);
@@ -75,7 +90,7 @@ class CustomersPage extends ConsumerWidget {
             subtitle: '${customers.length} Active Parties • B2B & B2C',
             hasActiveFilters: hasActiveFilters,
             bottomPadding: 14,
-            onSearchTap: () => _openFilterSheet(context, ref),
+            onSearchTap: () => _openFilterSheet(context),
             onRefreshTap: () async {
               await ref.read(customerNotifierProvider.notifier).refreshCustomers();
               if (!context.mounted) return;
@@ -98,7 +113,9 @@ class CustomersPage extends ConsumerWidget {
                   isError: st.errorMessage != null,
                 );
               },
-              child: CustomScrollView(
+              child: customerState.isLoading
+                  ? const ListingSkeletonSlivers()
+                  : CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                 slivers: [
                   SliverToBoxAdapter(

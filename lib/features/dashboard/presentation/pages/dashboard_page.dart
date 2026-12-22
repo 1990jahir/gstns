@@ -6,6 +6,7 @@ import '../../../../core/res/font_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../profile/presentation/providers/profile_settings_provider.dart';
 import '../providers/dashboard_provider.dart';
 import '../widgets/dashboard_notifications_sheet.dart';
@@ -383,26 +384,30 @@ class DashboardPage extends ConsumerWidget {
                       ),
                       const SizedBox(height: 14),
 
-                      // Income vs Expense Summary Card
-                      IncomeExpenseSummaryCard(isDark: isDark),
-                      const SizedBox(height: 14),
+                      if (dashboardState.isSyncing)
+                        const DashboardSkeletonSections()
+                      else ...[
+                        // Income vs Expense Summary Card
+                        IncomeExpenseSummaryCard(isDark: isDark),
+                        const SizedBox(height: 14),
 
-                      // Overview Metrics Grid
-                      OverviewMetricsGrid(isDark: isDark),
-                      const SizedBox(height: 14),
+                        // Overview Metrics Grid
+                        OverviewMetricsGrid(isDark: isDark),
+                        const SizedBox(height: 14),
 
-                      // Quick Actions & Import Banner
-                      const QuickActionsCard(),
-                      const SizedBox(height: 14),
+                        // Quick Actions & Import Banner
+                        const QuickActionsCard(),
+                        const SizedBox(height: 14),
 
-                      // Sale, Purchase & Credit Note Flow Card
-                      FlowChartCard(
-                        selectedFilter: dashboardState.selectedFlowRange,
-                      ),
-                      const SizedBox(height: 14),
+                        // Sale, Purchase & Credit Note Flow Card
+                        FlowChartCard(
+                          selectedFilter: dashboardState.selectedFlowRange,
+                        ),
+                        const SizedBox(height: 14),
 
-                      // Recent Activity
-                      const RecentActivityList(),
+                        // Recent Activity
+                        const RecentActivityList(),
+                      ],
                       const SizedBox(height: 92), // Clearance for Support FAB
                     ],
                   ),

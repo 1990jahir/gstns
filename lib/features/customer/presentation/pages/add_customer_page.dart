@@ -7,6 +7,7 @@ import '../../../../core/res/string_manager.dart';
 import '../../../../core/res/styles_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/custom_button.dart';
 import '../../../../core/widgets/global_input_field.dart';
 import '../../../../core/widgets/global_loader.dart';
@@ -48,6 +49,7 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
   String _paymentTerms = 'Due on receipt';
   String _openingBalanceType = 'Dr';
   bool _tdsApplicable = false;
+  bool _isLookingUpGstin = false;
 
   @override
   void dispose() {
@@ -74,12 +76,12 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
       context.showSnackBar(StringManager.pleaseEnterGstinToVerify, isError: true);
       return;
     }
-    GlobalLoader.show(context, message: StringManager.verifyingGstin);
+    setState(() => _isLookingUpGstin = true);
     try {
       final repository = ref.read(authRepositoryProvider);
       final res = await repository.lookupAuthenticatedGstin(_gstinController.text.trim());
       if (!mounted) return;
-      GlobalLoader.hide(context);
+      setState(() => _isLookingUpGstin = false);
 
       if (res.isSuccess && res.data != null) {
         final data = res.data!;
@@ -100,7 +102,7 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
       }
     } catch (e) {
       if (!mounted) return;
-      GlobalLoader.hide(context);
+      setState(() => _isLookingUpGstin = false);
       context.showSnackBar(e.toString().replaceAll('ApiException: ', ''), isError: true);
     }
   }
@@ -230,11 +232,13 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
                     width: double.infinity,
                     height: 46,
                     child: ElevatedButton.icon(
-                      onPressed: _onFetchGstin,
+                      onPressed: _isLookingUpGstin ? null : _onFetchGstin,
                       icon: const Icon(Icons.sync_rounded,
                           size: 16, color: Colors.white),
                       label: Text(
-                        StringManager.verifyAndAutofillGstinBtn,
+                        _isLookingUpGstin
+                            ? StringManager.verifyingGstin
+                            : StringManager.verifyAndAutofillGstinBtn,
                         style: getBoldStyle(
                             fontSize: FontManager.s13, color: Colors.white),
                       ),
@@ -247,6 +251,7 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
                       ),
                     ),
                   ),
+                  if (_isLookingUpGstin) const GstinLookupSkeletonCard(),
                   const SizedBox(height: 16),
                   GlobalSelectField(
                     label: 'Customer Type *',
