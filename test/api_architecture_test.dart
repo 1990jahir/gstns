@@ -32,17 +32,21 @@ void main() {
       expect(ApiEndpoints.basicAuthToken, expected);
     });
 
-    test('ApiContextHolder normalizes FY and generates unique idempotency keys', () {
+    test('ApiContextHolder normalizes FY and respects idempotency toggle', () {
       final ctx = ApiContextHolder.instance;
       ctx.setFinancialYear('FY 2025-26');
       ctx.setBranchId(42);
+      final hDefault = ctx.buildContextHeaders(includeIdempotency: true);
+      expect(hDefault['X-Financial-Year'], '2025-26');
+      expect(hDefault['X-Branch-Id'], '42');
+      expect(hDefault.containsKey('Idempotency-Key'), isFalse);
+
+      ctx.enableIdempotencyHeaders = true;
       final h1 = ctx.buildContextHeaders(includeIdempotency: true);
       final h2 = ctx.buildContextHeaders(includeIdempotency: true);
-
-      expect(h1['X-Financial-Year'], '2025-26');
-      expect(h1['X-Branch-Id'], '42');
       expect(h1['Idempotency-Key'], isNotEmpty);
       expect(h1['Idempotency-Key'], isNot(h2['Idempotency-Key']));
+      ctx.enableIdempotencyHeaders = false;
       ctx.reset();
     });
   });
@@ -234,16 +238,20 @@ void main() {
 
       final chart = DashboardChartDto.fromJson({
         'range': '12m',
-        'labels': ['Sep', 'Oct'],
-        'sale': [1000000, 2000000],
-        'purchase': [500000, 1200000],
-        'cn': [50000, 80000],
+        'labels': ['Oct 2026', 'Nov 2026', 'Dec 2026', 'Jan 2027'],
+        'sale': [1000000, 1500000, 2000000, 0],
+        'purchase': [500000, 900000, 2500000, 0],
+        'cn': [50000, 60000, 80000, 0],
         'gross_profit_loss': [
-          {'value': 800000, 'percentage': 40.0, 'type': 'profit'},
+          {'value': 500000, 'percentage': 50.0, 'type': 'profit'},
+          {'value': 600000, 'percentage': 40.0, 'type': 'profit'},
+          {'value': -500000, 'percentage': -25.0, 'type': 'loss'},
+          {'value': 0, 'percentage': 0, 'type': 'profit'},
         ],
       }).toPresentationData();
-      expect(chart.detail.profitBadge, 'Profit 40.00%');
-      expect(chart.salePoints.last, 0.95);
+      expect(chart.detail.periodLabel, 'Dec 2026');
+      expect(chart.detail.profitBadge, 'Loss 25.00%');
+      expect(chart.salePoints[2], 0.8);
 
       final stateLookup = LookupStateItem.fromJson({
         'id': 27,
