@@ -7,44 +7,7 @@ export '../../data/models/customer_model.dart';
 final customerRepositoryProvider = Provider((ref) => CustomerRepository());
 
 final customerListProvider = StateProvider<List<CustomerModel>>((ref) {
-  return [
-    const CustomerModel(
-      slNo: 1,
-      customerName: 'GE T&D INDIA LIMITED',
-      companyName: 'GE Power Systems',
-      gstin: '05AAACG2115R1ZN',
-      mobile: '+91 94773 17207',
-      email: 'contact@ged.com',
-      state: 'Uttarakhand (05)',
-      type: 'B2B',
-      outstandingBalance: '₹ 25,000.00',
-      status: 'Active',
-    ),
-    const CustomerModel(
-      slNo: 2,
-      customerName: 'Aarav Sharma',
-      companyName: 'Sharma Enterprises',
-      gstin: '07AABCS1429B1Z8',
-      mobile: '+91 98765 43210',
-      email: 'aarav.sharma@gmail.com',
-      state: 'Delhi (07)',
-      type: 'B2C',
-      outstandingBalance: '₹ 0.00',
-      status: 'Active',
-    ),
-    const CustomerModel(
-      slNo: 3,
-      customerName: 'Priya Mukherjee',
-      companyName: 'Bengal Tech Solutions',
-      gstin: '19AABCB2231C1ZS',
-      mobile: '+91 91234 56789',
-      email: 'info@bengaltech.io',
-      state: 'West Bengal (19)',
-      type: 'B2B',
-      outstandingBalance: '₹ 1,30,000.00',
-      status: 'Active',
-    ),
-  ];
+  return CustomerRepository.defaultFallbackCustomers;
 });
 
 // Search & Filter state providers
@@ -83,36 +46,139 @@ final filteredCustomersProvider = Provider<List<CustomerModel>>((ref) {
 class CustomerState {
   final bool isLoading;
   final String? errorMessage;
+  final String? statusMessage;
+  final bool isUsingFallback;
 
-  CustomerState({this.isLoading = false, this.errorMessage});
+  CustomerState({
+    this.isLoading = false,
+    this.errorMessage,
+    this.statusMessage,
+    this.isUsingFallback = false,
+  });
 
-  CustomerState copyWith({bool? isLoading, String? errorMessage}) {
+  CustomerState copyWith({
+    bool? isLoading,
+    String? errorMessage,
+    String? statusMessage,
+    bool? isUsingFallback,
+  }) {
     return CustomerState(
       isLoading: isLoading ?? this.isLoading,
       errorMessage: errorMessage,
+      statusMessage: statusMessage,
+      isUsingFallback: isUsingFallback ?? this.isUsingFallback,
     );
   }
 }
 
 class CustomerNotifier extends StateNotifier<CustomerState> {
   final CustomerRepository _repository;
+  final Ref _ref;
 
-  CustomerNotifier(this._repository) : super(CustomerState());
+  CustomerNotifier(this._repository, this._ref) : super(CustomerState());
+
+  Future<void> refreshCustomers({String? search, String? status}) async {
+    state = state.copyWith(isLoading: true, errorMessage: null, statusMessage: null);
+    final res = await _repository.fetchCustomers(
+      search: search,
+      status: status,
+      perPage: _ref.read(customerEntriesPerPageProvider),
+    );
+    if (res.isSuccess && res.data != null) {
+      if (!res.isFallback || _ref.read(customerListProvider).isEmpty) {
+        _ref.read(customerListProvider.notifier).state = res.data!;
+      }
+      state = state.copyWith(
+        isLoading: false,
+        statusMessage: res.message,
+        isUsingFallback: res.isFallback,
+      );
+    } else {
+      state = state.copyWith(
+        isLoading: false,
+        errorMessage: res.displayMessage,
+      );
+    }
+  }
 
   Future<bool> createCustomer(Map<String, dynamic> data) async {
-    state = state.copyWith(isLoading: true, errorMessage: null);
-    try {
-      await _repository.createCustomer(data);
-      state = state.copyWith(isLoading: false);
+    state = state.copyWith(isLoading: true, errorMessage: null, statusMessage: null);
+    final res = await _repository.createCustomer(data);
+    if (res.isSuccess) {
+      if (res.data != null) {
+        final existing = _ref.read(customerListProvider);
+        final party = res.data!;
+        final createdModel = CustomerModel(
+          id: party.id,
+          slNo: existing.length + 1,
+          customerName: party.displayName.isNotEmpty
+              ? party.displayName
+              : '${data['first_name'] ?? ''} ${data['last_name'] ?? ''}'.trim(),
+          companyName: party.companyName ?? data['company_name']?.toString() ?? '-',
+          gstin: party.gstin ?? data['gstin']?.toString() ?? 'URP',
+          mobile: party.mobile ?? data['mobile']?.toString() ?? '-',
+          email: party.email ?? data['email']?.toString() ?? '-',
+          state: data['state_name']?.toString() ?? 'Maharashtra',
+          type: (party.gstin != null && party.gstin!.isNotEmpty) ? 'B2B' : 'B2C',
+          outstandingBalance: '₹ 0.00',
+          status: party.status.toLowerCase() == 'inactive' ? 'Inactive' : 'Active',
+        );
+        _ref.read(customerListProvider.notifier).state = [createdModel, ...existing];
+      }
+      state = state.copyWith(
+        isLoading: false,
+        statusMessage: res.message,
+        isUsingFallback: res.isFallback,
+      );
       return true;
-    } catch (e) {
-      state = state.copyWith(isLoading: false, errorMessage: e.toString());
-      return false;
     }
+
+    state = state.copyWith(
+      isLoading: false,
+      errorMessage: res.displayMessage,
+    );
+    return false;
+  }
+
+  Future<bool> toggleStatus(int id, {required bool active}) async {
+    state = state.copyWith(isLoading: true, errorMessage: null, statusMessage: null);
+    final res = await _repository.toggleCustomerStatus(id, active: active);
+    if (res.isSuccess) {
+      final list = _ref.read(customerListProvider);
+      _ref.read(customerListProvider.notifier).state = [
+        for (final c in list)
+          if (c.id == id) c.copyWith(status: active ? 'Active' : 'Inactive') else c,
+      ];
+      state = state.copyWith(
+        isLoading: false,
+        statusMessage: res.message,
+        isUsingFallback: res.isFallback,
+      );
+      return true;
+    }
+    state = state.copyWith(isLoading: false, errorMessage: res.displayMessage);
+    return false;
+  }
+
+  Future<bool> deleteCustomer(int id) async {
+    state = state.copyWith(isLoading: true, errorMessage: null, statusMessage: null);
+    final res = await _repository.deleteCustomer(id);
+    if (res.isSuccess) {
+      final list = _ref.read(customerListProvider);
+      _ref.read(customerListProvider.notifier).state = list.where((c) => c.id != id).toList();
+      state = state.copyWith(
+        isLoading: false,
+        statusMessage: res.message,
+        isUsingFallback: res.isFallback,
+      );
+      return true;
+    }
+    state = state.copyWith(isLoading: false, errorMessage: res.displayMessage);
+    return false;
   }
 }
 
 final customerNotifierProvider = StateNotifierProvider<CustomerNotifier, CustomerState>((ref) {
   final repository = ref.watch(customerRepositoryProvider);
-  return CustomerNotifier(repository);
+  return CustomerNotifier(repository, ref);
 });

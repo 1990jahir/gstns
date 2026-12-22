@@ -12,6 +12,7 @@ import '../../../../core/widgets/global_input_field.dart';
 import '../../../../core/widgets/global_loader.dart';
 import '../../../../core/widgets/global_select_field.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../providers/customer_provider.dart';
 
 /// Modern Add Customer Page featuring organized professional card sections and GSTIN real-time verification.
 class AddCustomerPage extends ConsumerStatefulWidget {
@@ -76,23 +77,26 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
     GlobalLoader.show(context, message: StringManager.verifyingGstin);
     try {
       final repository = ref.read(authRepositoryProvider);
-      final res = await repository.verifyGstin(_gstinController.text.trim());
+      final res = await repository.lookupAuthenticatedGstin(_gstinController.text.trim());
       if (!mounted) return;
       GlobalLoader.hide(context);
 
-      if (res['status'] == 'success' && res['data'] != null) {
-        final data = res['data'];
+      if (res.isSuccess && res.data != null) {
+        final data = res.data!;
         setState(() {
-          _companyController.text = data['company_name'] ?? data['name'] ?? '';
-          _address1Controller.text = data['address'] ?? '';
-          _cityController.text = data['city'] ?? '';
-          _state = data['state'] ?? 'West Bengal';
-          _pincodeController.text = data['pincode'] ?? '';
+          _companyController.text = data.effectiveCompanyName;
+          _address1Controller.text = data.address.line1;
+          _address2Controller.text = data.address.line2;
+          _placeController.text = data.address.place;
+          _cityController.text = data.address.city;
+          if (data.address.state.isNotEmpty) {
+            _state = data.address.state;
+          }
+          _pincodeController.text = data.address.pincode;
         });
-        context.showSnackBar(StringManager.gstinVerifiedAutofilled);
+        context.showSnackBar(res.message);
       } else {
-        final err = res['message'] ?? 'GSTIN verification failed';
-        context.showSnackBar(err, isError: true);
+        context.showSnackBar(res.displayMessage, isError: true);
       }
     } catch (e) {
       if (!mounted) return;
@@ -101,15 +105,64 @@ class _AddCustomerPageState extends ConsumerState<AddCustomerPage> {
     }
   }
 
-  void _onSave() {
-    if (_formKey.currentState?.validate() ?? false) {
-      GlobalLoader.show(context, message: 'Saving customer...');
-      Future.delayed(const Duration(seconds: 1), () {
-        if (!mounted) return;
-        GlobalLoader.hide(context);
-        context.showSnackBar('Customer saved successfully!');
-        context.pop();
-      });
+  Future<void> _onSave() async {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final gstTreatmentId = switch (_gstTreatment) {
+      'Registered Business - Regular' => 1,
+      'Registered Business - Composition' => 2,
+      'Unregistered Business' => 3,
+      'Consumer' => 4,
+      _ => 1,
+    };
+
+    final gstin = _gstinController.text.trim().toUpperCase();
+    final payload = <String, dynamic>{
+      'gst_treatment_id': gstTreatmentId,
+      'contact_type': _customerType.toLowerCase() == 'individual' ? 'individual' : 'business',
+      'title': _title,
+      'first_name': _firstNameController.text.trim(),
+      'last_name': _lastNameController.text.trim(),
+      if (_companyController.text.trim().isNotEmpty)
+        'company_name': _companyController.text.trim(),
+      if (gstin.isNotEmpty) 'gstin': gstin,
+      if (_emailController.text.trim().isNotEmpty) 'email': _emailController.text.trim(),
+      if (_mobileController.text.trim().isNotEmpty) 'mobile': _mobileController.text.trim(),
+      'state_name': _state,
+      'billing_address': {
+        'line1': _address1Controller.text.trim().isNotEmpty
+            ? _address1Controller.text.trim()
+            : 'Main Street',
+        if (_address2Controller.text.trim().isNotEmpty)
+          'line2': _address2Controller.text.trim(),
+        if (_cityController.text.trim().isNotEmpty) 'city': _cityController.text.trim(),
+        'place': _placeController.text.trim().isNotEmpty
+            ? _placeController.text.trim()
+            : (_cityController.text.trim().isNotEmpty ? _cityController.text.trim() : _state),
+        'state_id': 19,
+        'pincode': _pincodeController.text.trim().isNotEmpty
+            ? _pincodeController.text.trim()
+            : '700001',
+      },
+      'opening_balance': {
+        'amount': double.tryParse(_openingBalanceController.text.trim()) ?? 0.0,
+        'type': _openingBalanceType.toLowerCase() == 'cr' ? 'cr' : 'dr',
+        'date': DateTime.now().toIso8601String().split('T').first,
+      },
+      'tds': {'applicable': _tdsApplicable},
+    };
+
+    GlobalLoader.show(context, message: 'Saving customer...');
+    final ok = await ref.read(customerNotifierProvider.notifier).createCustomer(payload);
+    if (!mounted) return;
+    GlobalLoader.hide(context);
+
+    final st = ref.read(customerNotifierProvider);
+    if (ok) {
+      context.showSnackBar(st.statusMessage ?? 'Customer saved successfully!');
+      context.pop();
+    } else {
+      context.showSnackBar(st.errorMessage ?? 'Failed to save customer', isError: true);
     }
   }
 

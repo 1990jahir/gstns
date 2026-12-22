@@ -76,15 +76,27 @@ class CustomersPage extends ConsumerWidget {
             hasActiveFilters: hasActiveFilters,
             bottomPadding: 14,
             onSearchTap: () => _openFilterSheet(context, ref),
-            onRefreshTap: () => context.showSnackBar('Refreshing customers from server...'),
+            onRefreshTap: () async {
+              await ref.read(customerNotifierProvider.notifier).refreshCustomers();
+              if (!context.mounted) return;
+              final st = ref.read(customerNotifierProvider);
+              context.showSnackBar(
+                st.errorMessage ?? st.statusMessage ?? 'Customers refreshed',
+                isError: st.errorMessage != null,
+              );
+            },
           ),
           Expanded(
             child: RefreshIndicator(
               color: ColorManager.primaryGreen,
               onRefresh: () async {
-                await Future.delayed(const Duration(milliseconds: 500));
+                await ref.read(customerNotifierProvider.notifier).refreshCustomers();
                 if (!context.mounted) return;
-                context.showSnackBar('Customers directory refreshed');
+                final st = ref.read(customerNotifierProvider);
+                context.showSnackBar(
+                  st.errorMessage ?? st.statusMessage ?? 'Customers directory refreshed',
+                  isError: st.errorMessage != null,
+                );
               },
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
