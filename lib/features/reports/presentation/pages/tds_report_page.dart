@@ -1,50 +1,37 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/animated_segmented_tabs.dart';
+import '../../../../core/widgets/animated_tab_content.dart';
 import '../../../../core/widgets/expandable_fintech_card.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/module_summary_card.dart';
+import '../../../../core/widgets/web_empty_state.dart';
+import '../../../invoice/data/models/invoice_draft_models.dart';
+import '../providers/reports_provider.dart';
+import '../widgets/tds_filter_card.dart';
 
-/// TDS Report Screen for the Reports -> `- TDS Report` web menu item.
-class TdsReportPage extends StatelessWidget {
+/// TDS Reports (Payable & Receivable) matching GSTSOF web with:
+/// Pending to Govt, Deposited via ITNS 281 & Advance Tax Receivable KPIs,
+/// Payable vs Receivable tabs, Date/Party/TDS Section filtering, and full register details.
+class TdsReportPage extends ConsumerWidget {
   const TdsReportPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    const entries = [
-      (
-        slNo: 1,
-        section: '194C - Contractors',
-        deductee: 'DEBNATH COMPANY',
-        pan: 'AAACD1920P',
-        date: '20/11/2026',
-        amount: '₹ 1,85,000.00',
-        tdsAmount: '₹ 3,700.00',
-        status: 'Deposited',
-      ),
-      (
-        slNo: 2,
-        section: '194J - Professional Fees',
-        deductee: 'KAPOOR ASSOCIATES',
-        pan: 'AABCK4421M',
-        date: '13/11/2026',
-        amount: '₹ 95,000.00',
-        tdsAmount: '₹ 9,500.00',
-        status: 'Pending Challan',
-      ),
-      (
-        slNo: 3,
-        section: '194H - Commission',
-        deductee: 'MR. AMIT JOSHI',
-        pan: 'BCEPJ8812K',
-        date: '28/10/2026',
-        amount: '₹ 42,000.00',
-        tdsAmount: '₹ 2,100.00',
-        status: 'Deposited',
-      ),
-    ];
+    final state = ref.watch(reportsNotifierProvider);
+    final notifier = ref.read(reportsNotifierProvider.notifier);
+
+    final summary = state.tdsSummary;
+    final entries = state.filteredTdsEntries;
+    final isPayable = state.tdsSelectedTab == 0;
+    final payableCount =
+        state.tdsEntries.where((e) => e.type == TdsType.payable).length;
+    final receivableCount =
+        state.tdsEntries.where((e) => e.type == TdsType.receivable).length;
 
     return Scaffold(
       backgroundColor:
@@ -52,87 +39,173 @@ class TdsReportPage extends StatelessWidget {
       body: Column(
         children: [
           ModulePageHeader(
-            title: 'TDS Report',
-            subtitle: 'Form 26Q / 24Q Deduction Summary • FY 2026-27',
+            title: 'TDS Reports',
+            subtitle:
+                'Payable & Receivable • ${state.tdsStartDate} – ${state.tdsEndDate}',
             bottomPadding: 14,
-            onRefreshTap: () =>
-                context.showSnackBar('TDS deduction register synced'),
+            hasActiveFilters: state.hasTdsFilters,
+            onRefreshTap: () async {
+              await notifier.loadReports();
+              if (context.mounted) {
+                context.showSnackBar('TDS Payable & Receivable register synced');
+              }
+            },
           ),
           Expanded(
             child: RefreshIndicator(
               color: ColorManager.dashboardGreen,
               onRefresh: () async {
-                await Future.delayed(const Duration(milliseconds: 450));
+                await notifier.loadReports();
                 if (!context.mounted) return;
                 context.showSnackBar('TDS report refreshed');
               },
               child: CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(
-                    parent: BouncingScrollPhysics()),
+                  parent: BouncingScrollPhysics(),
+                ),
                 slivers: [
-                  const SliverToBoxAdapter(
+                  SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(16, 14, 16, 10),
+                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
                       child: ModuleSummaryCard(
-                        label: 'Total TDS Deducted',
-                        heroValue: '₹ 15,300.00',
-                        heroSuffix: '3 entries',
-                        badgeText: 'Q3 FY 2026-27',
-                        leftTitle: 'Deposited',
-                        leftValue: '₹ 5,800.00',
+                        label: 'TDS Payable (Pending to Govt)',
+                        heroValue: formatInr(summary.payablePending),
+                        heroSuffix: 'Deposited ${formatInr(summary.payableDeposited)}',
+                        badgeText: 'ITNS 281 • 26AS',
+                        leftTitle: 'Deposited to Govt',
+                        leftValue: formatInr(summary.payableDeposited),
                         leftColor: ColorManager.dashboardGreen,
-                        leftRatio: 0.38,
-                        rightTitle: 'Pending Deposit',
-                        rightValue: '₹ 9,500.00',
-                        rightColor: Color(0xFFEA580C),
-                        rightRatio: 0.62,
+                        leftRatio: summary.totalPayable > 0
+                            ? summary.payableDeposited / summary.totalPayable
+                            : 0.08,
+                        rightTitle: 'Receivable (Adv. Tax)',
+                        rightValue: formatInr(summary.receivableAdvanceTax),
+                        rightColor: Colors.blue,
+                        rightRatio: 0.45,
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 10),
+                      child: AnimatedSegmentedTabs(
+                        selectedIndex: state.tdsSelectedTab,
+                        onChanged: notifier.setTdsTab,
+                        tabs: [
+                          SegmentedTabItem(
+                            label: 'TDS Payable',
+                            icon: Icons.north_east_rounded,
+                            count: payableCount,
+                          ),
+                          SegmentedTabItem(
+                            label: 'TDS Receivable',
+                            icon: Icons.south_west_rounded,
+                            count: receivableCount,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                      child: TdsFilterCard(
+                        isPayableTab: isPayable,
+                        startDate: state.tdsStartDate,
+                        endDate: state.tdsEndDate,
+                        selectedParty: state.tdsSelectedParty,
+                        selectedSection: state.tdsSelectedSection,
+                        partyOptions: state.tdsPartyOptions,
+                        sectionOptions: ReportsState.tdsSectionsList,
+                        hasActiveFilters: state.hasTdsFilters,
+                        isDark: isDark,
+                        onDateRangeChanged: notifier.setTdsDateRange,
+                        onPartyChanged: notifier.setTdsParty,
+                        onSectionChanged: notifier.setTdsSection,
+                        onSearchTap: () => context.showSnackBar(
+                          'Showing ${entries.length} ${isPayable ? 'Payable' : 'Receivable'} record(s)',
+                        ),
+                        onResetTap: notifier.resetTdsFilters,
                       ),
                     ),
                   ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 2, 16, 30),
-                    sliver: SliverList(
-                      delegate: SliverChildBuilderDelegate(
-                        (context, index) {
-                          final item = entries[index];
-                          final deposited = item.status == 'Deposited';
-                          return AnimatedListItem(
-                            index: index,
-                            child: ExpandableFintechCard(
-                              slNo: item.slNo,
-                              primaryCode: item.section,
-                              dateText: item.date,
-                              statusText: item.status,
-                              statusColor: deposited
-                                  ? ColorManager.dashboardGreen
-                                  : const Color(0xFFD97706),
-                              title: item.deductee,
-                              subtitle: 'PAN: ${item.pan} • Gross ${item.amount}',
-                              amountLabel: 'TDS Amount',
-                              amountValue: item.tdsAmount,
-                              amountColor: ColorManager.dashboardGreenDark,
-                              showQuickActions: true,
-                              onShareTap: () => context.showSnackBar(
-                                  'Exported TDS certificate for ${item.deductee}'),
-                              expandedFields: [
-                                CardMetaField(
-                                    label: 'Section', value: item.section),
-                                CardMetaField(label: 'PAN', value: item.pan),
-                                CardMetaField(
-                                    label: 'Payment Date', value: item.date),
-                                CardMetaField(
-                                    label: 'Gross Paid', value: item.amount),
-                                CardMetaField(
-                                  label: 'TDS Deducted',
-                                  value: item.tdsAmount,
-                                  isBold: true,
-                                  valueColor: ColorManager.dashboardGreenDark,
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                        childCount: entries.length,
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+                    sliver: SliverToBoxAdapter(
+                      child: AnimatedTabContent(
+                        tabIndex: state.tdsSelectedTab,
+                        child: entries.isEmpty
+                            ? WebEmptyState(
+                                key: ValueKey('tds_empty_${state.tdsSelectedTab}'),
+                                message: isPayable
+                                    ? 'No TDS Payable records found for the selected period.'
+                                    : 'No TDS Receivable records found for the selected period.',
+                                onResetFilters: state.hasTdsFilters
+                                    ? notifier.resetTdsFilters
+                                    : null,
+                              )
+                            : Column(
+                                key: ValueKey('tds_list_${state.tdsSelectedTab}'),
+                                children: entries.asMap().entries.map((mapEntry) {
+                                  final index = mapEntry.key;
+                                  final item = mapEntry.value;
+                                  final isPositive = item.status == 'Deposited' ||
+                                      item.status == 'Reflected in 26AS';
+
+                                  return AnimatedListItem(
+                                    index: index,
+                                    child: ExpandableFintechCard(
+                                      slNo: item.slNo,
+                                      primaryCode: item.voucherNo,
+                                      dateText: item.date,
+                                      statusText: item.status,
+                                      statusColor: isPositive
+                                          ? ColorManager.dashboardGreen
+                                          : const Color(0xFFD97706),
+                                      title: item.partyName,
+                                      subtitle:
+                                          '${item.section} • Inv: ${item.invoiceNo}',
+                                      amountLabel: 'TDS Amount (₹)',
+                                      amountValue: formatInr(item.tdsAmount),
+                                      amountColor: ColorManager.dashboardGreenDark,
+                                      showQuickActions: true,
+                                      onShareTap: () => context.showSnackBar(
+                                        'Exported TDS certificate (${item.voucherNo}) for ${item.partyName}',
+                                      ),
+                                      expandedFields: [
+                                        CardMetaField(
+                                            label: 'Date', value: item.date),
+                                        CardMetaField(
+                                            label: 'Voucher No',
+                                            value: item.voucherNo),
+                                        CardMetaField(
+                                            label: 'Branch', value: item.branch),
+                                        CardMetaField(
+                                            label: 'Invoice No',
+                                            value: item.invoiceNo),
+                                        CardMetaField(
+                                            label: 'PAN', value: item.pan),
+                                        CardMetaField(
+                                            label: 'Section', value: item.section),
+                                        CardMetaField(
+                                          label: 'Base Amount (₹)',
+                                          value: formatInr(item.baseAmount),
+                                        ),
+                                        CardMetaField(
+                                          label: 'Rate %',
+                                          value: '${item.ratePercent}%',
+                                        ),
+                                        CardMetaField(
+                                          label: 'TDS Amount (₹)',
+                                          value: formatInr(item.tdsAmount),
+                                          isBold: true,
+                                          valueColor: ColorManager.dashboardGreenDark,
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
                       ),
                     ),
                   ),
