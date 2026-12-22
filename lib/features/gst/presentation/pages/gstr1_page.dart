@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/res/color_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../providers/gst_provider.dart';
 import '../widgets/gstr1_context_bar.dart';
@@ -106,7 +107,9 @@ class Gstr1Page extends ConsumerWidget {
             },
           ),
           Expanded(
-            child: RefreshIndicator(
+            child: state.isBusy
+                ? const ListingSkeletonView(itemCount: 4, includeSummary: true)
+                : RefreshIndicator(
               color: ColorManager.dashboardGreen,
               onRefresh: () async {
                 await notifier.refresh();

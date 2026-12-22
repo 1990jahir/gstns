@@ -7,6 +7,7 @@ import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
 import '../../../../core/widgets/animated_segmented_tabs.dart';
 import '../../../../core/widgets/animated_tab_content.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/global_filter_bottom_sheet.dart';
 import '../../../../core/widgets/global_loader.dart';
 import '../../../../core/widgets/module_page_header.dart';
@@ -105,10 +106,8 @@ class ReportsPage extends ConsumerWidget {
             },
           ),
           Expanded(
-            child: report == null
-                ? const Center(
-                    child: CircularProgressIndicator(color: ColorManager.dashboardGreen),
-                  )
+            child: (report == null || state.isLoading)
+                ? const StatementSkeletonView()
                 : RefreshIndicator(
                     color: ColorManager.dashboardGreen,
                     onRefresh: () async {

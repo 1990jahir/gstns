@@ -4,6 +4,7 @@ import '../../../../core/res/color_manager.dart';
 import '../../../../core/res/string_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/module_summary_card.dart';
 import '../../../invoice/data/models/invoice_draft_models.dart';
@@ -207,7 +208,9 @@ class Gstr3bPage extends ConsumerWidget {
             },
           ),
           Expanded(
-            child: RefreshIndicator(
+            child: state.isFetching
+                ? const ListingSkeletonView(itemCount: 4, includeSummary: true)
+                : RefreshIndicator(
               color: ColorManager.dashboardGreen,
               onRefresh: () async {
                 await notifier.fetchGstr3b();

@@ -3,6 +3,7 @@ import '../../../../core/res/color_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
 import '../../../../core/widgets/animated_tab_content.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/global_filter_bottom_sheet.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/module_summary_card.dart';
@@ -267,7 +268,18 @@ class EwayBillListWorkspace extends StatelessWidget {
                       tabIndex: ['All', 'Active', 'Cancelled', 'Discarded']
                           .indexOf(state.selectedStatus)
                           .clamp(0, 3),
-                      child: items.isEmpty
+                      child: state.isLoading
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                              child: Column(
+                                children: [
+                                  SkeletonListCard(),
+                                  SkeletonListCard(),
+                                  SkeletonListCard(),
+                                ],
+                              ),
+                            )
+                          : items.isEmpty
                           ? Padding(
                               padding: const EdgeInsets.symmetric(vertical: 40),
                               child: Column(

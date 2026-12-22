@@ -5,6 +5,7 @@ import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
 import '../../../../core/widgets/animated_segmented_tabs.dart';
 import '../../../../core/widgets/animated_tab_content.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/expandable_fintech_card.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/module_summary_card.dart';
@@ -52,7 +53,9 @@ class TdsReportPage extends ConsumerWidget {
             },
           ),
           Expanded(
-            child: RefreshIndicator(
+            child: state.isLoading
+                ? const StatementSkeletonView()
+                : RefreshIndicator(
               color: ColorManager.dashboardGreen,
               onRefresh: () async {
                 await notifier.loadReports();

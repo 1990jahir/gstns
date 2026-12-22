@@ -8,6 +8,8 @@ import '../../../../core/res/styles_manager.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/app_back_button.dart';
+import '../../../../core/widgets/app_skeleton.dart';
+import '../../../auth/presentation/providers/auth_provider.dart';
 import '../widgets/profile_actions.dart';
 import '../widgets/profile_field_tile.dart';
 import '../widgets/profile_header_card.dart';
@@ -22,6 +24,8 @@ class ProfilePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final contextAsync = ref.watch(companyContextProvider);
+    final ctx = contextAsync.valueOrNull;
 
     return Scaffold(
       backgroundColor: isDark ? ColorManager.darkBackgroundApp : const Color(0xFFF4F6F8),
@@ -53,41 +57,49 @@ class ProfilePage extends ConsumerWidget {
       body: SafeArea(
         top: false,
         bottom: true,
-        child: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 600),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const ProfileHeaderCard(),
-                  const SizedBox(height: 14),
+        child: contextAsync.isLoading && ctx == null
+            ? const ListingSkeletonView(itemCount: 3, includeSummary: true)
+            : SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 36),
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 600),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const ProfileHeaderCard(),
+                        const SizedBox(height: 14),
 
-                  // 2-Column Quick Summary Strip (API Wallet Balance + Active Plan)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _QuickStatCard(
-                          icon: Icons.account_balance_wallet_outlined,
-                          label: StringManager.profileWalletLabel,
-                          value: '₹ ${StringManager.profileWalletValue}',
-                          actionText: 'API Credits',
-                          accentColor: ColorManager.dashboardGreen,
-                          isDark: isDark,
-                          onTap: () => context.showSnackBar('API Wallet Balance: ₹ 0'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: _QuickStatCard(
-                          icon: Icons.workspace_premium_outlined,
-                          label: 'Active Plan',
-                          value: 'Enterprise',
-                          actionText: 'Upgrade ->',
-                          accentColor: const Color(0xFFD97706),
-                          isDark: isDark,
+                        // 2-Column Quick Summary Strip (API Wallet Balance + Active Plan)
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _QuickStatCard(
+                                icon: Icons.account_balance_wallet_outlined,
+                                label: StringManager.profileWalletLabel,
+                                value: ctx != null
+                                    ? '${ctx.apiCreditsLeft} Credits'
+                                    : '₹ ${StringManager.profileWalletValue}',
+                                actionText: 'API Credits',
+                                accentColor: ColorManager.dashboardGreen,
+                                isDark: isDark,
+                                onTap: () => context.showSnackBar(
+                                  ctx != null
+                                      ? 'API Wallet Credits: ${ctx.apiCreditsLeft}'
+                                      : 'API Wallet Balance: ₹ 0',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: _QuickStatCard(
+                                icon: Icons.workspace_premium_outlined,
+                                label: 'Active Plan',
+                                value: ctx?.plan.name ?? 'Enterprise',
+                                actionText: 'Upgrade ->',
+                                accentColor: const Color(0xFFD97706),
+                                isDark: isDark,
                           onTap: () => context.push(AppRouter.subscription),
                         ),
                       ),

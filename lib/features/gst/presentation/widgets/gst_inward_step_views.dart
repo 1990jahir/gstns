@@ -3,6 +3,7 @@ import '../../../../core/res/color_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
 import '../../../../core/widgets/animated_tab_content.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/invoice_row_action_sheet.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/web_empty_state.dart';
@@ -256,7 +257,18 @@ class _Gst2a2bWorkspaceState extends State<Gst2a2bWorkspace> {
                   SliverToBoxAdapter(
                     child: AnimatedTabContent(
                       tabIndex: state.selectedStep,
-                      child: switch (state.selectedStep) {
+                      child: state.isDownloading
+                          ? const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16),
+                              child: Column(
+                                children: [
+                                  SkeletonListCard(),
+                                  SkeletonListCard(),
+                                  SkeletonListCard(),
+                                ],
+                              ),
+                            )
+                          : switch (state.selectedStep) {
                         0 => _buildSupplierStepBody(
                             context, state, notifier, shortCode, hyphenCode),
                         1 => _buildPurchaseStepBody(context, state, notifier),

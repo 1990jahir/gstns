@@ -4,6 +4,7 @@ import '../../../../core/res/color_manager.dart';
 import '../../../../core/utils/extensions.dart';
 import '../../../../core/widgets/animated_list_item.dart';
 import '../../../../core/widgets/animated_tab_content.dart';
+import '../../../../core/widgets/app_skeleton.dart';
 import '../../../../core/widgets/module_page_header.dart';
 import '../../../../core/widgets/web_empty_state.dart';
 import '../../data/models/gst_inward_models.dart';
@@ -293,7 +294,18 @@ class _ImsPageState extends ConsumerState<ImsPage> {
                               ),
                             ),
                           const SizedBox(height: 12),
-                          if (items.isEmpty)
+                          if (state.isDownloading)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 16),
+                              child: Column(
+                                children: [
+                                  SkeletonListCard(),
+                                  SkeletonListCard(),
+                                  SkeletonListCard(),
+                                ],
+                              ),
+                            )
+                          else if (items.isEmpty)
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                               child: WebEmptyState(
