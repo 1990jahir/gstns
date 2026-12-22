@@ -1,13 +1,17 @@
 import 'dart:math';
 
 /// Holds company-scoped API context (`X-Financial-Year`, `X-Branch-Id`) and generates
-/// unique `Idempotency-Key` headers for mutating endpoints.
+/// unique `Idempotency-Key` headers for mutating endpoints when enabled.
 class ApiContextHolder {
   static final ApiContextHolder _instance = ApiContextHolder._internal();
   factory ApiContextHolder() => _instance;
   static ApiContextHolder get instance => _instance;
 
   ApiContextHolder._internal();
+
+  /// Temporarily false until backend deploys `api_idempotency_keys` migration on production;
+  /// toggle in one place to re-enable `Idempotency-Key` header emission across all POST calls.
+  bool enableIdempotencyHeaders = false;
 
   String _financialYear = '2026-27';
   int? _branchId;
@@ -52,7 +56,8 @@ class ApiContextHolder {
     return {
       'X-Financial-Year': _financialYear,
       if (_branchId != null) 'X-Branch-Id': _branchId.toString(),
-      if (includeIdempotency) 'Idempotency-Key': generateIdempotencyKey(),
+      if (includeIdempotency && enableIdempotencyHeaders)
+        'Idempotency-Key': generateIdempotencyKey(),
     };
   }
 }
