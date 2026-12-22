@@ -2,12 +2,14 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import '../network/api_client.dart';
 import '../network/api_endpoints.dart';
+import '../network/api_error_handler.dart';
 import '../network/api_exception.dart';
+import '../network/api_response.dart';
+import '../utils/api_logger.dart';
 
-/// Top-level solver function that executes inside Isolate.run off the main thread.
+/// Top-level solver function executing inside [Isolate.run] off the main UI thread.
 /// Finds the first nonce 0, 1, 2, ... for which SHA-256(challenge + nonce) starts with `difficulty` zero bits.
 int _solveChallengeWorker(Map<String, dynamic> args) {
   final challenge = args['challenge'] as String;
@@ -28,7 +30,7 @@ int _solveChallengeWorker(Map<String, dynamic> args) {
   }
 }
 
-/// Represents the solved challenge headers needed for unauthenticated API requests.
+/// Solved Proof-of-Work challenge headers required on unauthenticated Auth & Sign-up endpoints.
 class ChallengeSolution {
   final String challenge;
   final String nonce;
@@ -39,13 +41,12 @@ class ChallengeSolution {
   });
 
   Map<String, String> toHeaders() => {
-    'X-Challenge': challenge,
-    'X-Challenge-Nonce': nonce,
-  };
+        'X-Challenge': challenge,
+        'X-Challenge-Nonce': nonce,
+      };
 }
 
-/// Service managing the GSTSOF Proof-of-Work Bot Check challenge.
-/// Requests a fresh challenge and computes the mathematical nonce solution off-thread.
+/// Singleton service managing GSTSOF Proof-of-Work Bot Check challenges.
 class ChallengeService {
   static final ChallengeService _instance = ChallengeService._internal();
   factory ChallengeService() => _instance;
@@ -54,22 +55,29 @@ class ChallengeService {
 
   ChallengeService._internal();
 
-  /// Requests a fresh challenge from /api/v1/auth/challenge and solves it in a background Isolate.
+  /// Requests a fresh challenge from `/api/v1/auth/challenge` and solves it in a background Isolate.
   Future<ChallengeSolution> getSolvedChallenge() async {
     try {
       final stopwatch = Stopwatch()..start();
-
       final response = await _dio.post(ApiEndpoints.challenge);
 
-      if (response.statusCode != 200 || response.data == null) {
-        throw ApiException(message: 'Failed to obtain bot-check challenge');
+      final parsed = ApiResponseHandler.instance.handleResponse<Map<String, dynamic>>(
+        response,
+        parser: (raw) => Map<String, dynamic>.from(raw as Map),
+      );
+
+      if (parsed.isError || parsed.data == null) {
+        throw ApiException(
+          message: parsed.message,
+          statusCode: parsed.statusCode,
+          errorCode: parsed.errorCode,
+        );
       }
 
-      final data = response.data['data'];
+      final data = parsed.data!;
       final challenge = data['challenge'] as String;
       final difficulty = (data['difficulty'] as num?)?.toInt() ?? 18;
 
-      // Solve the Proof-of-Work challenge off the main UI thread to prevent any UI frame drop
       final nonce = await Isolate.run(
         () => _solveChallengeWorker({
           'challenge': challenge,
@@ -78,18 +86,17 @@ class ChallengeService {
       );
 
       stopwatch.stop();
-      debugPrint('[GSTSOF_DEBUG] -> Challenge solved in ${stopwatch.elapsedMilliseconds}ms: Nonce=$nonce (Difficulty: $difficulty bits)');
+      ApiLogger.instance.logInfo(
+        'Challenge solved in ${stopwatch.elapsedMilliseconds}ms (nonce=$nonce, difficulty=$difficulty)',
+        tag: 'CHALLENGE',
+      );
 
       return ChallengeSolution(
         challenge: challenge,
         nonce: nonce.toString(),
       );
-    } on DioException catch (e) {
-      throw ApiException.fromDioException(e);
     } catch (e) {
-      if (e is ApiException) rethrow;
-      throw ApiException(message: 'Challenge computation error: $e');
+      throw ApiErrorHandler.instance.handleError(e);
     }
   }
 }
-

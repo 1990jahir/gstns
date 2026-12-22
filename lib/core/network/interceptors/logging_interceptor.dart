@@ -1,23 +1,61 @@
 import 'package:dio/dio.dart';
-import '../../utils/debug_utils.dart';
+import '../../utils/api_logger.dart';
 
-/// Interceptor to log requests and responses in debug mode.
+/// Dio Interceptor that records request timing and delegates all logging
+/// exclusively to the single centralized [ApiLogger] class.
 class LoggingInterceptor extends Interceptor {
+  static const String _startTimeKey = '_api_req_start_ms';
+
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    DebugUtils.log('REQUEST [${options.method}] => PATH: ${options.path} | HEADERS: ${options.headers} | DATA: ${options.data}');
+    options.extra[_startTimeKey] = DateTime.now().millisecondsSinceEpoch;
+    ApiLogger.instance.logRequest(
+      method: options.method,
+      path: options.path,
+      headers: options.headers,
+      queryParameters: options.queryParameters,
+      data: options.data,
+    );
     super.onRequest(options, handler);
   }
 
   @override
   void onResponse(Response response, ResponseInterceptorHandler handler) {
-    DebugUtils.log('RESPONSE [${response.statusCode}] => PATH: ${response.requestOptions.path} | DATA: ${response.data}');
+    final durationMs = _elapsedMs(response.requestOptions);
+    ApiLogger.instance.logResponse(
+      statusCode: response.statusCode,
+      method: response.requestOptions.method,
+      path: response.requestOptions.path,
+      durationMs: durationMs,
+      data: response.data,
+    );
     super.onResponse(response, handler);
   }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
-    DebugUtils.logError('ERROR [${err.response?.statusCode}] => PATH: ${err.requestOptions.path} | MESSAGE: ${err.message} | RESPONSE BODY: ${err.response?.data}');
+    final durationMs = _elapsedMs(err.requestOptions);
+    final body = err.response?.data;
+    final code = body is Map ? body['code']?.toString() : null;
+    final msg = body is Map ? body['message']?.toString() : err.message;
+    ApiLogger.instance.logError(
+      statusCode: err.response?.statusCode,
+      method: err.requestOptions.method,
+      path: err.requestOptions.path,
+      durationMs: durationMs,
+      errorCode: code,
+      message: msg,
+      data: body,
+      error: err,
+    );
     super.onError(err, handler);
+  }
+
+  int? _elapsedMs(RequestOptions options) {
+    final start = options.extra[_startTimeKey];
+    if (start is int) {
+      return DateTime.now().millisecondsSinceEpoch - start;
+    }
+    return null;
   }
 }

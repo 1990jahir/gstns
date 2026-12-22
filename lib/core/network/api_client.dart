@@ -1,13 +1,14 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
 import 'api_endpoints.dart';
 import 'interceptors/auth_interceptor.dart';
 import 'interceptors/logging_interceptor.dart';
 
-/// Singleton Dio Client for network operations.
+/// Singleton Dio HTTP Client configured with base options, Auth/Context injection,
+/// and the centralized [LoggingInterceptor] backed by [ApiLogger].
 class ApiClient {
   static final ApiClient _instance = ApiClient._internal();
   factory ApiClient() => _instance;
+  static ApiClient get instance => _instance;
 
   late final Dio dio;
 
@@ -17,17 +18,17 @@ class ApiClient {
         baseUrl: ApiEndpoints.baseUrl,
         connectTimeout: const Duration(seconds: 30),
         receiveTimeout: const Duration(seconds: 30),
+        sendTimeout: const Duration(seconds: 30),
         headers: {
-          'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'User-Agent': 'FlutterApp/1.0.0',
+          'Content-Type': 'application/json',
         },
       ),
     );
 
-    dio.interceptors.add(AuthInterceptor(dio));
-    if (kDebugMode) {
-      dio.interceptors.add(LoggingInterceptor());
-    }
+    dio.interceptors.addAll([
+      AuthInterceptor(),
+      LoggingInterceptor(),
+    ]);
   }
 }

@@ -1,123 +1,132 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
-import '../../res/string_manager.dart';
+import '../../router/app_router.dart';
 import '../../services/cache_service.dart';
 import '../../services/connectivity_service.dart';
-import '../../router/app_router.dart';
+import '../../utils/api_logger.dart';
+import '../api_context_holder.dart';
 import '../api_endpoints.dart';
-import '../api_exception.dart';
 
-/// Interceptor managing Basic Auth for auth & register endpoints,
-/// Bearer tokens for authenticated endpoints, connectivity checks,
-/// and automatic mutex-protected token refreshing on 401 Unauthorized.
+/// Interceptor automatically injecting Basic or Bearer authentication headers,
+/// global company context headers (`X-Financial-Year`, `X-Branch-Id`),
+/// and handling 401 token refreshes seamlessly.
 class AuthInterceptor extends Interceptor {
-  final Dio _dio;
   static String? accessToken;
   static String? refreshToken;
 
-  /// Completer lock to queue and synchronize concurrent 401 requests during token refresh
+  /// Synchronization lock so multiple parallel 401 responses trigger ONLY one refresh call.
   static Completer<bool>? _refreshCompleter;
 
-  AuthInterceptor(this._dio);
-
-  /// Synchronously sets the active in-memory tokens
   static void setTokens({required String access, required String refresh}) {
     accessToken = access;
     refreshToken = refresh;
   }
 
-  /// Clears in-memory tokens upon logout or session termination
   static void clearTokens() {
     accessToken = null;
     refreshToken = null;
   }
 
+  bool _isBasicAuthPath(String path) {
+    for (final p in ApiEndpoints.basicAuthPaths) {
+      if (path.contains(p)) return true;
+    }
+    return false;
+  }
+
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) async {
-    final hasInternet = await ConnectivityService().hasInternetConnection();
-    if (!hasInternet) {
-      return handler.reject(
-        DioException(
-          requestOptions: options,
-          error: ApiException(message: StringManager.noInternetConnection),
-          type: DioExceptionType.connectionError,
-          message: StringManager.noInternetConnection,
-        ),
-      );
-    }
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    options.headers['Accept'] = 'application/json';
+    options.headers['Content-Type'] = 'application/json';
 
-    if (options.path.contains('/auth/login') ||
-        options.path.contains('/auth/token/refresh') ||
-        options.path.contains('/auth/otp/send') ||
-        options.path.contains('/auth/otp/verify') ||
-        options.path.contains('/auth/challenge') ||
-        options.path.contains('/register') ||
-        options.path.contains('/gstin/verify')) {
+    final isBasicAuth = _isBasicAuthPath(options.path);
+    if (isBasicAuth) {
       options.headers['Authorization'] = 'Basic ${ApiEndpoints.basicAuthToken}';
-    } else if (accessToken != null && accessToken!.isNotEmpty) {
-      options.headers['Authorization'] = 'Bearer $accessToken';
-    }
+    } else {
+      // Fall back cleanly to CacheService if memory token was cleared on cold start
+      final token = (accessToken != null && accessToken!.isNotEmpty)
+          ? accessToken
+          : CacheService().getAccessToken();
+      if (token != null && token.isNotEmpty) {
+        accessToken = token;
+        options.headers['Authorization'] = 'Bearer $token';
+      } else {
+        options.headers['Authorization'] = 'Basic ${ApiEndpoints.basicAuthToken}';
+      }
 
-    debugPrint('[GSTSOF_DEBUG] -> REQUEST [${options.method}] => PATH: ${options.path} | AUTH: ${options.headers['Authorization']}');
+      // Automatically inject company context headers if not explicitly provided
+      final ctxHeaders = ApiContextHolder.instance.buildContextHeaders();
+      ctxHeaders.forEach((k, v) {
+        options.headers.putIfAbsent(k, () => v);
+      });
+    }
 
     super.onRequest(options, handler);
   }
 
   @override
-  void onError(DioException err, ErrorInterceptorHandler handler) async {
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
     final statusCode = err.response?.statusCode;
-    final isRefreshPath = err.requestOptions.path.contains(ApiEndpoints.refreshToken);
-    final isLogoutPath = err.requestOptions.path.contains(ApiEndpoints.logout);
-    final isRetry = err.requestOptions.extra['is_retry'] == true;
+    final path = err.requestOptions.path;
 
-    // If 401 occurred on logout, do not refresh token - session is already terminated
-    if (isLogoutPath) {
-      await _handleSessionExpired();
-      return handler.resolve(Response(
-        requestOptions: err.requestOptions,
-        statusCode: 200,
-        data: {'status': 'success', 'message': 'Logged out locally'},
-      ));
-    }
+    final isAuthFlow = path.contains('/auth/login') ||
+        path.contains('/auth/token/refresh') ||
+        path.contains('/auth/logout') ||
+        path.contains('/auth/challenge') ||
+        path.contains('/register');
 
-    // If 401 occurred on the refresh token endpoint itself or an already retried request, terminate session
-    if (statusCode == 401 && (isRefreshPath || isRetry)) {
-      await _handleSessionExpired();
-      return super.onError(err, handler);
-    }
-
-    // Standard 401 on an authenticated endpoint: attempt token refresh
-    if (statusCode == 401 && refreshToken != null && refreshToken!.isNotEmpty) {
-      try {
-        bool refreshSuccess = false;
-
-        // If another request is currently refreshing the token, await its completion (Mutex queue)
-        if (_refreshCompleter != null) {
-          refreshSuccess = await _refreshCompleter!.future;
-        } else {
-          // We are the first 401 request: lock the queue and execute the refresh call
-          final completer = Completer<bool>();
-          _refreshCompleter = completer;
-
-          refreshSuccess = await _refreshTokenCall();
-          completer.complete(refreshSuccess);
-          _refreshCompleter = null;
+    if (statusCode == 401 && !isAuthFlow) {
+      // If a refresh is already active, await it cleanly
+      if (_refreshCompleter != null) {
+        final ok = await _refreshCompleter!.future;
+        if (ok && accessToken != null) {
+          final cloned = err.requestOptions;
+          cloned.headers['Authorization'] = 'Bearer $accessToken';
+          try {
+            final res = await Dio(
+              BaseOptions(
+                baseUrl: ApiEndpoints.baseUrl,
+                connectTimeout: const Duration(seconds: 30),
+                receiveTimeout: const Duration(seconds: 30),
+              ),
+            ).fetch(cloned);
+            return handler.resolve(res);
+          } catch (_) {}
         }
+        return handler.next(err);
+      }
 
-        if (refreshSuccess && accessToken != null && accessToken!.isNotEmpty) {
-          // Clone request options, mark as retry, and inject the refreshed Bearer token
-          final opts = err.requestOptions;
-          opts.headers['Authorization'] = 'Bearer $accessToken';
-          opts.extra['is_retry'] = true;
+      _refreshCompleter = Completer<bool>();
+      try {
+        final hasRefreshToken = (refreshToken != null && refreshToken!.isNotEmpty) ||
+            ((CacheService().getRefreshToken() ?? '').isNotEmpty);
+        final refreshed = await _refreshTokenCall();
+        _refreshCompleter?.complete(refreshed);
+        _refreshCompleter = null;
 
-          final response = await _dio.fetch(opts);
-          return handler.resolve(response);
-        } else {
+        if (refreshed && accessToken != null) {
+          final cloned = err.requestOptions;
+          cloned.headers['Authorization'] = 'Bearer $accessToken';
+          final retryRes = await Dio(
+            BaseOptions(
+              baseUrl: ApiEndpoints.baseUrl,
+              connectTimeout: const Duration(seconds: 30),
+              receiveTimeout: const Duration(seconds: 30),
+            ),
+          ).fetch(cloned);
+          return handler.resolve(retryRes);
+        } else if (hasRefreshToken) {
           await _handleSessionExpired();
         }
       } catch (e) {
-        debugPrint('[GSTSOF_DEBUG] -> Error handling 401 token refresh: $e');
+        ApiLogger.instance.logError(
+          statusCode: 401,
+          method: err.requestOptions.method,
+          path: path,
+          errorCode: 'TOKEN_REFRESH_FAILED',
+          message: 'Error handling 401 token refresh: $e',
+          error: e,
+        );
         _refreshCompleter?.complete(false);
         _refreshCompleter = null;
         await _handleSessionExpired();
@@ -127,10 +136,12 @@ class AuthInterceptor extends Interceptor {
     super.onError(err, handler);
   }
 
-  /// Dispatches the token refresh request using a clean, isolated Dio instance
+  /// Dispatches the token refresh request using a clean, isolated Dio instance.
   Future<bool> _refreshTokenCall() async {
     try {
-      final currentRefresh = refreshToken;
+      final currentRefresh = (refreshToken != null && refreshToken!.isNotEmpty)
+          ? refreshToken
+          : CacheService().getRefreshToken();
       if (currentRefresh == null || currentRefresh.isEmpty) return false;
 
       final hasInternet = await ConnectivityService().hasInternetConnection();
@@ -144,7 +155,7 @@ class AuthInterceptor extends Interceptor {
           headers: {
             'Authorization': 'Basic ${ApiEndpoints.basicAuthToken}',
             'Content-Type': 'application/json',
-            'Accept': '*/*',
+            'Accept': 'application/json',
           },
         ),
       );
@@ -161,30 +172,40 @@ class AuthInterceptor extends Interceptor {
           final newRefresh = (data['refresh_token'] as String?) ?? currentRefresh;
 
           setTokens(access: newAccess, refresh: newRefresh);
-
-          // Atomically persist the fresh tokens in local storage
           await CacheService().updateTokens(
             accessToken: newAccess,
             refreshToken: newRefresh,
           );
 
-          debugPrint('[GSTSOF_DEBUG] -> Token refreshed & persisted successfully.');
+          ApiLogger.instance.logInfo('Token refreshed & persisted successfully.', tag: 'AUTH');
           return true;
         }
       }
     } catch (e) {
-      debugPrint('[GSTSOF_DEBUG] -> Token refresh network call failed: $e');
+      ApiLogger.instance.logError(
+        statusCode: null,
+        method: 'POST',
+        path: ApiEndpoints.refreshToken,
+        errorCode: 'REFRESH_CALL_ERROR',
+        message: 'Token refresh network call failed: $e',
+        error: e,
+      );
     }
     return false;
   }
 
-  /// Completely clears cached and memory session data and redirects the user to the Login screen
+  /// Clears cached and memory session data and redirects only when a real session expires.
   static Future<void> _handleSessionExpired() async {
+    final hadSession = CacheService().isLoggedIn() ||
+        (accessToken != null && accessToken!.isNotEmpty);
     clearTokens();
+    ApiContextHolder.instance.reset();
     await CacheService().clearSession();
-    debugPrint('[GSTSOF_DEBUG] -> Session expired. Redirecting to Login.');
-    try {
-      AppRouter.router.go(AppRouter.login);
-    } catch (_) {}
+    ApiLogger.instance.logInfo('Session cleared / expired.', tag: 'AUTH');
+    if (hadSession) {
+      try {
+        AppRouter.router.go(AppRouter.login);
+      } catch (_) {}
+    }
   }
 }

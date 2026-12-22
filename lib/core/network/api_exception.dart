@@ -1,71 +1,62 @@
-import 'package:dio/dio.dart';
-import '../res/string_manager.dart';
+import 'api_error_handler.dart';
 
-/// Exception handler class converting Dio errors into clean readable messages.
+/// Unified typed exception produced by [ApiErrorHandler].
+/// Carries the HTTP status code, backend error `code`, server `message`,
+/// field-level `validationErrors`, and fallback eligibility flag.
 class ApiException implements Exception {
   final String message;
   final int? statusCode;
-  final String? code;
-  final dynamic error;
+  final String? errorCode;
+  final Map<String, List<String>> validationErrors;
+  final dynamic data;
+  final bool isNetworkError;
 
-  ApiException({
+  const ApiException({
     required this.message,
     this.statusCode,
-    this.code,
-    this.error,
+    this.errorCode,
+    this.validationErrors = const {},
+    this.data,
+    this.isNetworkError = false,
   });
 
-  factory ApiException.fromDioException(DioException dioException) {
-    String message = StringManager.unexpectedError;
-    int? statusCode = dioException.response?.statusCode;
-    String? code;
+  /// Delegates Dio errors to the singleton [ApiErrorHandler].
+  factory ApiException.fromDioException(dynamic dioException) =>
+      ApiErrorHandler.instance.handleError(dioException);
 
-    switch (dioException.type) {
-      case DioExceptionType.connectionTimeout:
-      case DioExceptionType.sendTimeout:
-      case DioExceptionType.receiveTimeout:
-        message = StringManager.connectionTimeout;
-        break;
-      case DioExceptionType.badResponse:
-        try {
-          final data = dioException.response?.data;
-          if (data is Map) {
-            if (data.containsKey('message')) {
-              message = data['message'].toString();
-            } else {
-              message = '${dioException.response?.statusMessage ?? StringManager.serverError} (${dioException.response?.statusCode})';
-            }
-            if (data.containsKey('code')) {
-              code = data['code'].toString();
-            }
-          } else {
-            message = '${dioException.response?.statusMessage ?? StringManager.serverError} (${dioException.response?.statusCode})';
-          }
-        } catch (_) {
-          message = StringManager.serverErrorOccurred;
-        }
-        break;
-      case DioExceptionType.cancel:
-        message = StringManager.requestCancelled;
-        break;
-      case DioExceptionType.connectionError:
-        message = StringManager.noInternetConnection;
-        break;
-      case DioExceptionType.badCertificate:
-        message = StringManager.securityCertificateError;
-        break;
-      case DioExceptionType.unknown:
-      default:
-        message = StringManager.networkConnectionFailed;
-        break;
+  /// Whether this error represents a network / transient outage eligible for local fallback.
+  bool get isFallbackEligible =>
+      isNetworkError ||
+      (statusCode != null &&
+          (statusCode == 408 ||
+              statusCode == 500 ||
+              statusCode == 502 ||
+              statusCode == 503 ||
+              statusCode == 504));
+
+  bool get isUnauthorized => statusCode == 401;
+  bool get isForbidden => statusCode == 403;
+  bool get isNotFound => statusCode == 404;
+  bool get isConflict => statusCode == 409;
+  bool get isValidationError => statusCode == 422;
+  bool get isRateLimited => statusCode == 429;
+
+  /// Returns field-level validation message if present, otherwise returns the API [message].
+  String get displayMessage {
+    if (validationErrors.isEmpty) return message;
+    final firstField = validationErrors.entries.first;
+    final firstDetail = firstField.value.isNotEmpty ? firstField.value.first : '';
+    if (firstDetail.isEmpty || message.contains(firstDetail)) {
+      return message;
     }
+    return '$message ($firstDetail)';
+  }
 
-    return ApiException(
-      message: message,
-      statusCode: statusCode,
-      code: code,
-      error: dioException.error,
-    );
+  /// Extracts the first validation error for a specific form field (e.g. `billing_address.pincode`).
+  String? fieldError(String fieldName) {
+    final list = validationErrors[fieldName];
+    if (list == null || list.isEmpty) return null;
+    return list.first;
   }
 
   @override
