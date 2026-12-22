@@ -228,9 +228,10 @@ class DashboardPage extends ConsumerWidget {
             child: RefreshIndicator(
               color: ColorManager.dashboardGreen,
               onRefresh: () async {
-                await Future.delayed(const Duration(milliseconds: 600));
+                await ref.read(dashboardNotifierProvider.notifier).refreshAll();
                 if (!context.mounted) return;
-                context.showSnackBar('Dashboard refreshed with latest data');
+                final msg = ref.read(dashboardNotifierProvider).statusMessage;
+                context.showSnackBar(msg ?? 'Dashboard refreshed with latest data');
               },
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(

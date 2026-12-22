@@ -1,13 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/network/api_context_holder.dart';
 import '../../../../core/router/app_router.dart';
+import '../../data/models/dashboard_api_models.dart';
 import '../../data/models/dashboard_models.dart';
 import '../../domain/repositories/dashboard_repository.dart';
 
+export '../../data/models/dashboard_api_models.dart';
 export '../../data/models/dashboard_models.dart';
 
 final dashboardRepositoryProvider = Provider((ref) => DashboardRepository());
 
-/// Comprehensive State for Dashboard
+/// Comprehensive State for Dashboard (supporting both live Apidog APIs and offline fallback).
 class DashboardState {
   final String selectedFY;
   final String selectedIncomeExpensePeriod;
@@ -20,7 +23,11 @@ class DashboardState {
   final List<double> flowSalePoints;
   final List<double> flowPurchasePoints;
   final List<double> flowCreditPoints;
+  final List<RecentActivityItemDto> recentActivities;
   final String activeMenu;
+  final bool isSyncing;
+  final bool isUsingFallback;
+  final String? statusMessage;
 
   DashboardState({
     this.selectedFY = 'FY 2026-27',
@@ -34,7 +41,11 @@ class DashboardState {
     required this.flowSalePoints,
     required this.flowPurchasePoints,
     required this.flowCreditPoints,
+    this.recentActivities = const [],
     this.activeMenu = 'Dashboard',
+    this.isSyncing = false,
+    this.isUsingFallback = true,
+    this.statusMessage,
   });
 
   DashboardState copyWith({
@@ -49,7 +60,11 @@ class DashboardState {
     List<double>? flowSalePoints,
     List<double>? flowPurchasePoints,
     List<double>? flowCreditPoints,
+    List<RecentActivityItemDto>? recentActivities,
     String? activeMenu,
+    bool? isSyncing,
+    bool? isUsingFallback,
+    String? statusMessage,
   }) {
     return DashboardState(
       selectedFY: selectedFY ?? this.selectedFY,
@@ -63,14 +78,23 @@ class DashboardState {
       flowSalePoints: flowSalePoints ?? this.flowSalePoints,
       flowPurchasePoints: flowPurchasePoints ?? this.flowPurchasePoints,
       flowCreditPoints: flowCreditPoints ?? this.flowCreditPoints,
+      recentActivities: recentActivities ?? this.recentActivities,
       activeMenu: activeMenu ?? this.activeMenu,
+      isSyncing: isSyncing ?? this.isSyncing,
+      isUsingFallback: isUsingFallback ?? this.isUsingFallback,
+      statusMessage: statusMessage ?? this.statusMessage,
     );
   }
 }
 
-/// Notifier providing reactive demo datasets for all dashboard dropdowns and filters
+/// Notifier orchestrating live Apidog Dashboard APIs with automatic fallback datasets.
 class DashboardNotifier extends StateNotifier<DashboardState> {
-  DashboardNotifier() : super(_initialState);
+  final DashboardRepository _repository;
+
+  DashboardNotifier(this._repository) : super(_initialState) {
+    // Trigger initial silent live sync without delaying first paint.
+    refreshAll();
+  }
 
   static final DashboardState _initialState = DashboardState(
     selectedFY: 'FY 2026-27',
@@ -133,8 +157,71 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
     flowCreditPoints: const [0.08, 0.10, 0.09, 0.12, 0.11, 0.10],
   );
 
+  /// Syncs Overview, Chart, Income-vs-Expense, and Recent Activity in parallel cleanly.
+  Future<void> refreshAll() async {
+    state = state.copyWith(isSyncing: true);
+    final fy = state.selectedFY;
+    final iePeriod = _mapPeriodQuery(state.selectedIncomeExpensePeriod);
+    final rangeQuery = _mapRangeQuery(state.selectedFlowRange);
+
+    final results = await Future.wait([
+      _repository.getOverview(financialYear: fy),
+      _repository.getIncomeExpense(period: iePeriod, financialYear: fy),
+      _repository.getChart(range: rangeQuery, financialYear: fy),
+      _repository.getRecentActivity(financialYear: fy, perPage: 10),
+    ]);
+
+    final overviewRes = results[0] as dynamic;
+    final ieRes = results[1] as dynamic;
+    final chartRes = results[2] as dynamic;
+    final activityRes = results[3] as dynamic;
+
+    var nextState = state.copyWith(isSyncing: false);
+    var anyLive = false;
+
+    if (overviewRes.isSuccess && !overviewRes.isFallback && overviewRes.data != null) {
+      final dto = overviewRes.data as DashboardOverviewDto;
+      nextState = nextState.copyWith(overviewMetrics: dto.toMetricsMap());
+      anyLive = true;
+    }
+
+    if (ieRes.isSuccess && !ieRes.isFallback && ieRes.data != null) {
+      final dto = ieRes.data as DashboardIncomeExpenseDto;
+      nextState = nextState.copyWith(
+        incomeExpenseData: dto.toIncomeExpenseModel(state.selectedIncomeExpensePeriod),
+      );
+      anyLive = true;
+    }
+
+    if (chartRes.isSuccess && !chartRes.isFallback && chartRes.data != null) {
+      final mapped = (chartRes.data as DashboardChartDto).toPresentationData();
+      nextState = nextState.copyWith(
+        flowMonths: mapped.months,
+        flowSalePoints: mapped.salePoints,
+        flowPurchasePoints: mapped.purchasePoints,
+        flowCreditPoints: mapped.creditPoints,
+        flowDetail: mapped.detail,
+      );
+      anyLive = true;
+    }
+
+    if (activityRes.isSuccess && activityRes.data != null) {
+      nextState = nextState.copyWith(
+        recentActivities: activityRes.data as List<RecentActivityItemDto>,
+      );
+      if (!activityRes.isFallback) anyLive = true;
+    }
+
+    state = nextState.copyWith(
+      isUsingFallback: !anyLive,
+      statusMessage: anyLive ? overviewRes.message : activityRes.message,
+    );
+  }
+
   /// Change Financial Year Dropdown
   void setFY(String fy) {
+    ApiContextHolder.instance.setFinancialYear(fy);
+
     if (fy == 'FY 2025-26') {
       state = state.copyWith(
         selectedFY: fy,
@@ -228,17 +315,18 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         },
       );
     } else {
-      // Default FY 2026-27
       state = state.copyWith(
         selectedFY: fy,
         incomeExpenseData: _initialState.incomeExpenseData,
         overviewMetrics: _initialState.overviewMetrics,
       );
     }
+
+    refreshAll();
   }
 
   /// Change Income vs Expense Period Dropdown
-  void setIncomeExpensePeriod(String period) {
+  Future<void> setIncomeExpensePeriod(String period) async {
     if (period == 'Last Month') {
       state = state.copyWith(
         selectedIncomeExpensePeriod: period,
@@ -276,7 +364,6 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         ),
       );
     } else {
-      // This Month
       state = state.copyWith(
         selectedIncomeExpensePeriod: period,
         incomeExpenseData: const IncomeExpenseModel(
@@ -289,10 +376,22 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         ),
       );
     }
+
+    final live = await _repository.getIncomeExpense(
+      period: _mapPeriodQuery(period),
+      financialYear: state.selectedFY,
+    );
+    if (live.isSuccess && !live.isFallback && live.data != null) {
+      state = state.copyWith(
+        incomeExpenseData: live.data!.toIncomeExpenseModel(period),
+        isUsingFallback: false,
+        statusMessage: live.message,
+      );
+    }
   }
 
   /// Change Overview Period Dropdown
-  void setOverviewPeriod(String period) {
+  Future<void> setOverviewPeriod(String period) async {
     if (period == 'This Quarter') {
       state = state.copyWith(
         selectedOverviewPeriod: period,
@@ -408,16 +507,24 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         },
       );
     } else {
-      // This FY
       state = state.copyWith(
         selectedOverviewPeriod: period,
         overviewMetrics: _initialState.overviewMetrics,
       );
     }
+
+    final live = await _repository.getOverview(financialYear: state.selectedFY);
+    if (live.isSuccess && !live.isFallback && live.data != null) {
+      state = state.copyWith(
+        overviewMetrics: live.data!.toMetricsMap(),
+        isUsingFallback: false,
+        statusMessage: live.message,
+      );
+    }
   }
 
   /// Change Flow Range (12M, 6M, 3M, 7D)
-  void setFlowRange(String range) {
+  Future<void> setFlowRange(String range) async {
     if (range == '6M') {
       state = state.copyWith(
         selectedFlowRange: range,
@@ -467,7 +574,6 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         ),
       );
     } else {
-      // 12M
       state = state.copyWith(
         selectedFlowRange: range,
         flowMonths: _initialState.flowMonths,
@@ -477,15 +583,59 @@ class DashboardNotifier extends StateNotifier<DashboardState> {
         flowDetail: _initialState.flowDetail,
       );
     }
+
+    final live = await _repository.getChart(
+      range: _mapRangeQuery(range),
+      financialYear: state.selectedFY,
+    );
+    if (live.isSuccess && !live.isFallback && live.data != null) {
+      final mapped = live.data!.toPresentationData();
+      state = state.copyWith(
+        flowMonths: mapped.months,
+        flowSalePoints: mapped.salePoints,
+        flowPurchasePoints: mapped.purchasePoints,
+        flowCreditPoints: mapped.creditPoints,
+        flowDetail: mapped.detail,
+        isUsingFallback: false,
+        statusMessage: live.message,
+      );
+    }
   }
 
   void setActiveMenu(String menu) {
     state = state.copyWith(activeMenu: menu);
   }
+
+  String _mapPeriodQuery(String uiPeriod) {
+    switch (uiPeriod) {
+      case 'Last Month':
+        return 'last_month';
+      case 'This Quarter':
+        return 'this_quarter';
+      case 'This Financial Year':
+        return 'this_fy';
+      default:
+        return 'this_month';
+    }
+  }
+
+  String _mapRangeQuery(String uiRange) {
+    switch (uiRange) {
+      case '7D':
+        return '7d';
+      case '3M':
+        return '3m';
+      case '6M':
+        return '6m';
+      default:
+        return '12m';
+    }
+  }
 }
 
 final dashboardNotifierProvider = StateNotifierProvider<DashboardNotifier, DashboardState>((ref) {
-  return DashboardNotifier();
+  final repository = ref.watch(dashboardRepositoryProvider);
+  return DashboardNotifier(repository);
 });
 
 class DashboardNotificationsNotifier extends StateNotifier<List<DashboardNotificationItem>> {
@@ -559,7 +709,7 @@ class DashboardNotificationsNotifier extends StateNotifier<List<DashboardNotific
   }
 }
 
-final dashboardNotificationsProvider = StateNotifierProvider<
-    DashboardNotificationsNotifier, List<DashboardNotificationItem>>((ref) {
+final dashboardNotificationsProvider =
+    StateNotifierProvider<DashboardNotificationsNotifier, List<DashboardNotificationItem>>((ref) {
   return DashboardNotificationsNotifier();
 });
